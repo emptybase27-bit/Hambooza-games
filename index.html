@@ -1051,29 +1051,66 @@ function sendGameRequest() {
     },500);
   }
 
-  // Skip button: verified accounts only. Nothing shows until the database confirms it.
+  // Skip button: verified accounts only. Nothing shows until the account is confirmed verified.
   var skipBtn=document.getElementById('hb-loading-skip');
   if(skipBtn){
     skipBtn.addEventListener('click',function(ev){ev.preventDefault();finish();});
-    (function wireSkip(){
-      var tries=0;
-      var wait=setInterval(function(){
-        tries++;
-        if(window.hbSupabase&&window.hbSupabase.auth){clearInterval(wait);reveal();}
-        else if(tries>=40){clearInterval(wait);}
-      },250);
-      function reveal(){
-        if(finished)return;
-        window.hbSupabase.auth.getSession().then(function(res){
+
+    var SB_URL='https://zoccgnxgopclxpctcoxz.supabase.co';
+    var SB_KEY='sb_publishable_MtrbE2BNAbqtaSZjrAglLw_eqyXIKi8';
+    var revealed=false;
+
+    function showSkip(){
+      if(revealed||finished)return;
+      revealed=true;
+      skipBtn.hidden=false;
+      skipBtn.classList.add('hb-show');
+    }
+
+    // Fast path: read the signed-in session straight from storage and ask the
+    // database directly, so this never waits for the library to download.
+    function storedSession(){
+      try{
+        for(var i=0;i<localStorage.length;i++){
+          var k=localStorage.key(i)||'';
+          if(k.indexOf('sb-')!==0||k.indexOf('-auth-token')<0)continue;
+          var o=JSON.parse(localStorage.getItem(k)||'null');
+          var s=o&&o.currentSession?o.currentSession:o;
+          if(s&&s.access_token&&s.user&&s.user.id)return {token:s.access_token,id:s.user.id};
+        }
+      }catch(e){}
+      return null;
+    }
+
+    function checkDirect(){
+      var c=storedSession();
+      if(!c)return;
+      fetch(SB_URL+'/rest/v1/hb_profiles?select=is_verified&id=eq.'+encodeURIComponent(c.id),{
+        headers:{apikey:SB_KEY,Authorization:'Bearer '+c.token}
+      }).then(function(r){return r.ok?r.json():null}).then(function(rows){
+        if(rows&&rows.length&&rows[0].is_verified===true)showSkip();
+      }).catch(function(){});
+    }
+    checkDirect();
+
+    // Backup path: once the site's own client is up, ask it as well, which also
+    // covers a session that was refreshed or just signed in on this load.
+    var tries=0;
+    var wait=setInterval(function(){
+      tries++;
+      var db=window.hbSupabase;
+      if(db&&db.auth){
+        clearInterval(wait);
+        db.auth.getSession().then(function(res){
           var s=res&&res.data&&res.data.session;
-          if(!s||!s.user||finished)return null;
-          return window.hbSupabase.from('hb_profiles').select('is_verified').eq('id',s.user.id).maybeSingle().then(function(p){
-            if(finished)return;
-            if(p&&p.data&&p.data.is_verified===true){skipBtn.hidden=false;skipBtn.classList.add('hb-show');}
+          if(!s||!s.user)return null;
+          return db.from('hb_profiles').select('is_verified').eq('id',s.user.id).maybeSingle().then(function(p){
+            if(p&&p.data&&p.data.is_verified===true)showSkip();
           });
         }).catch(function(){});
-      }
-    })();
+        if(db.auth.onAuthStateChange)db.auth.onAuthStateChange(function(_e,s){if(s&&s.user)checkDirect();});
+      }else if(tries>=120){clearInterval(wait);}
+    },250);
   }
 
   document.addEventListener('DOMContentLoaded',function(){
