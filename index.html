@@ -562,7 +562,9 @@ nav a.hb-apply-developer:hover{background:#00f2a6;color:#07130f;box-shadow:0 0 1
 .hb-ai-head img{width:42px;height:42px;border-radius:50%;border:1px solid #40e9ad}
 .hb-ai-head strong{display:block;font-size:14px}.hb-ai-head small{color:#9be9c9;font-size:11px}
 #hb-ai-close{margin-right:auto;border:0;background:#ffffff18;color:white;border-radius:9px;width:32px;height:32px;font-size:20px;cursor:pointer}
-#hb-ai-messages{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+#hb-ai-messages{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;position:relative;z-index:1;background:transparent}
+.hb-ai-head{position:relative;z-index:2}
+#hb-ai-form{position:relative;z-index:2}
 .hb-ai-msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
 .hb-ai-bot{align-self:flex-start;background:#1a3033;border:1px solid #24534e;border-top-right-radius:4px}
 .hb-ai-user{align-self:flex-end;background:#087c68;color:white;border-top-left-radius:4px}
@@ -573,6 +575,67 @@ nav a.hb-apply-developer:hover{background:#00f2a6;color:#07130f;box-shadow:0 0 1
 #hb-ai-send{border:0;border-radius:11px;background:linear-gradient(135deg,#27d98c,#00b9ca);color:#04221d;padding:0 15px;font-weight:bold;cursor:pointer}
 .hb-ai-link{display:inline-block;color:#68efbc;text-decoration:underline;margin-top:5px;cursor:pointer}
 @media(max-width:480px){#hb-ai-launcher{width:60px;height:60px;right:14px;bottom:14px}#hb-ai-panel{right:10px;bottom:84px;width:calc(100vw - 20px);height:min(72dvh,560px)}}
+
+/* --- Space backdrop inside the chat panel: drifting planets + rotating Earth --- */
+#hb-ai-space{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(120% 85% at 78% 8%, rgba(28,46,102,.75) 0%, rgba(9,14,32,0) 58%),
+    radial-gradient(95% 75% at 8% 92%, rgba(58,24,86,.55) 0%, rgba(5,7,18,0) 62%),
+    linear-gradient(180deg,#05070f 0%,#04060d 62%,#02040a 100%)}
+#hb-ai-space i{position:absolute;display:block;font-style:normal}
+.hb-sp-stars{left:-30%;top:-30%;width:160%;height:160%;background-repeat:repeat;pointer-events:none}
+.hb-sp-stars.a{opacity:.9;background-image:
+  radial-gradient(1.6px 1.6px at 18px 26px,#fff,transparent),
+  radial-gradient(1.2px 1.2px at 74px 62px,#dfefff,transparent),
+  radial-gradient(1px 1px at 132px 18px,#fff,transparent),
+  radial-gradient(1.4px 1.4px at 108px 120px,#cfe4ff,transparent),
+  radial-gradient(.9px .9px at 46px 96px,#fff,transparent),
+  radial-gradient(1.1px 1.1px at 160px 104px,#e8f3ff,transparent);
+  background-size:180px 180px;animation:hbSpDriftA 160s linear infinite;will-change:transform}
+.hb-sp-stars.b{opacity:.72;background-image:
+  radial-gradient(2.2px 2.2px at 40px 70px,#fff,transparent),
+  radial-gradient(1.6px 1.6px at 150px 40px,#bfd9ff,transparent),
+  radial-gradient(1.3px 1.3px at 92px 152px,#fff,transparent);
+  background-size:240px 240px;animation:hbSpDriftB 95s linear infinite;will-change:transform}
+.hb-sp-earth{left:14px;bottom:16px;width:118px;height:118px;border-radius:50%;
+  box-shadow:0 0 20px rgba(70,140,255,.42),0 0 44px rgba(40,90,220,.24);
+  animation:hbSpFloat 26s ease-in-out infinite;will-change:transform}
+.hb-sp-globe{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#08203f;
+  box-shadow:inset 0 0 0 1px rgba(140,200,255,.22),inset -9px -7px 20px rgba(0,0,0,.8)}
+.hb-sp-strip{position:absolute;top:0;left:0;height:100%;width:400%;display:flex;animation:hbSpSpin 52s linear infinite;will-change:transform}
+.hb-sp-strip img{width:50%;height:100%;flex:0 0 50%;object-fit:fill;display:block}
+.hb-sp-globe:after{content:"";position:absolute;inset:0;border-radius:50%;background:
+  radial-gradient(circle at 30% 24%, rgba(255,255,255,.40) 0%, rgba(255,255,255,.05) 26%, rgba(0,0,0,0) 44%),
+  radial-gradient(circle at 76% 68%, rgba(0,0,0,.92) 0%, rgba(0,0,0,.55) 32%, rgba(0,0,0,0) 60%),
+  radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,.6) 94%)}
+.hb-sp-saturn{right:20px;top:26px;width:42px;height:42px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,#f8e6bd,#cba970 42%,#7d5c2e 76%,#33240f 100%);
+  box-shadow:inset -6px -6px 12px rgba(0,0,0,.72),0 0 16px rgba(240,205,140,.22);
+  animation:hbSpFloat2 34s ease-in-out infinite;will-change:transform}
+.hb-sp-saturn:before{content:"";position:absolute;left:50%;top:50%;width:94px;height:24px;margin:-12px 0 0 -47px;
+  border-radius:50%;border:3px solid rgba(233,206,152,.42);border-top-color:rgba(233,206,152,.12);transform:rotate(-15deg)}
+.hb-sp-mars{left:34%;top:30%;width:19px;height:19px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,#f4a983,#b8512f 48%,#5a2112 82%,#260d07 100%);
+  box-shadow:inset -3px -3px 7px rgba(0,0,0,.72),0 0 10px rgba(220,110,70,.18);
+  animation:hbSpFloat 22s ease-in-out infinite;will-change:transform}
+.hb-sp-moon{right:26%;top:62%;width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#eef4ff,#a9b6c9 60%,#4b5468 100%);
+  box-shadow:0 0 8px rgba(210,225,255,.35);animation:hbSpFloat2 30s ease-in-out infinite}
+@keyframes hbSpSpin{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes hbSpDriftA{from{transform:translate3d(0,0,0)}to{transform:translate3d(-180px,0,0)}}
+@keyframes hbSpDriftB{from{transform:translate3d(0,0,0)}to{transform:translate3d(-240px,0,0)}}
+@keyframes hbSpFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-7px,0)}}
+@keyframes hbSpFloat2{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-9px,6px,0)}}
+#hb-ai-panel:not(.hb-open) #hb-ai-space i{animation-play-state:paused}
+.hb-sp-lite .hb-sp-stars.b{display:none}
+.hb-sp-lite .hb-sp-saturn{box-shadow:inset -6px -6px 12px rgba(0,0,0,.72)}
+.hb-sp-lite .hb-sp-earth{box-shadow:none}
+@media(max-width:480px){
+  .hb-sp-earth{width:96px;height:96px;left:10px;bottom:12px;box-shadow:0 0 14px rgba(70,140,255,.34)}
+  .hb-sp-saturn{width:34px;height:34px;right:14px;top:20px}
+  .hb-sp-saturn:before{width:74px;height:20px;margin:-10px 0 0 -37px;border-width:2px}
+}
+@media(prefers-reduced-motion:reduce){#hb-ai-space i{animation:none!important}}
 </style>
 
 
@@ -1139,6 +1202,14 @@ function sendGameRequest() {
       <div><strong>Hambooza AI</strong><small>مساعد موقع حمبوظة</small></div>
       <button id="hb-ai-close" type="button" aria-label="إغلاق">×</button>
     </header>
+    <div id="hb-ai-space" aria-hidden="true">
+      <i class="hb-sp-stars a"></i>
+      <i class="hb-sp-stars b"></i>
+      <i class="hb-sp-saturn"></i>
+      <i class="hb-sp-mars"></i>
+      <i class="hb-sp-moon"></i>
+      <i class="hb-sp-earth"><div class="hb-sp-globe"><div class="hb-sp-strip"><img src="assets/space-earth.webp" alt="" loading="lazy" decoding="async"><img src="assets/space-earth.webp" alt="" loading="lazy" decoding="async"></div></div></i>
+    </div>
     <div id="hb-ai-messages" aria-live="polite">
       <div class="hb-ai-msg hb-ai-bot">أهلًا بيك في حمبوظة جيمز 🎮<br>اسألني عن الألعاب أو أقسام الموقع، وأنا أساعدك توصل للمكان المطلوب.</div>
       <div class="hb-ai-actions">
@@ -1467,6 +1538,14 @@ function sendGameRequest() {
   const panel=document.getElementById('hb-ai-panel');
   const close=document.getElementById('hb-ai-close');
   const messages=document.getElementById('hb-ai-messages');
+  // Lighter space backdrop on phones with few cores.
+  (function(){
+    var space=document.getElementById('hb-ai-space');
+    if(!space)return;
+    var cores=navigator.hardwareConcurrency||4;
+    var mem=navigator.deviceMemory||4;
+    if(cores<=4||mem<=2)space.classList.add('hb-sp-lite');
+  })();
   const form=document.getElementById('hb-ai-form');
   const input=document.getElementById('hb-ai-input');
   if(!launcher||!panel||!messages||!form||!input)return;
