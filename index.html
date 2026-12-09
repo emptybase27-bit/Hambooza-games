@@ -2739,18 +2739,18 @@ function init(){
    var u=s&&s.data&&s.data.session?s.data.session.user:null;
    state.user=u;
    if(!u){build();return;}
-   db.from('hb_profiles').select('is_vip,vip_until').eq('id',u.id).maybeSingle().then(function(r){
+   db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',u.id).maybeSingle().then(function(r){
      var p=r&&r.data?r.data:null;
-     state.vip=!!(p&&p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()));
+     state.vip=!!(p&&(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()))));
      loadSaved();
    });
  });
  db.auth.onAuthStateChange(function(_e,s){
    var u=s?s.user:null;state.user=u;
    if(!u){state.vip=false;state.bg=null;build();mark();return;}
-   db.from('hb_profiles').select('is_vip,vip_until').eq('id',u.id).maybeSingle().then(function(r){
+   db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',u.id).maybeSingle().then(function(r){
      var p=r&&r.data?r.data:null;
-     state.vip=!!(p&&p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()));
+     state.vip=!!(p&&(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()))));
      loadSaved();
    });
  });
@@ -3158,6 +3158,29 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(++n>80)clearInterval(iv);
  },300);
  document.addEventListener('hb-supabase-ready',function(){if(window.hbSupabase&&q('#vip-features .vip-wrap')&&!q('#hb-frame-block'))boot();});
+})();
+</script>
+<script id="hb-vip-auto">
+(function(){
+  var OWNER='f1912479-0b60-47b4-8072-6d5e9916278c';
+  function hideLink(){
+    var l=document.getElementById('hb-vip-link');
+    if(l){l.hidden=true;l.style.display='none';l.setAttribute('aria-hidden','true');}
+  }
+  function check(){
+    var db=window.hbSupabase;if(!db||!db.auth)return;
+    db.auth.getSession().then(function(s){
+      var se=s&&s.data?s.data.session:null;
+      if(!se)return;
+      var uid=se.user.id;
+      if(uid===OWNER){hideLink();return;}
+      db.from('hb_profiles').select('is_verified').eq('id',uid).maybeSingle().then(function(r){
+        if(r&&r.data&&r.data.is_verified)hideLink();
+      });
+    });
+  }
+  var n=0,iv=setInterval(function(){ if(window.hbSupabase){clearInterval(iv);check();} if(++n>80)clearInterval(iv); },300);
+  document.addEventListener('hb-supabase-ready',check);
 })();
 </script>
 </body>
