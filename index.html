@@ -2562,9 +2562,9 @@ html[data-hb-bg="preset:aurora"]{--hb-bg:radial-gradient(circle at 28% 6%,rgba(0
 html[data-hb-bg="preset:mars"]{--hb-bg:radial-gradient(circle at 72% 12%,rgba(255,122,61,.9),transparent 50%),radial-gradient(circle at 18% 82%,rgba(138,31,10,.9),transparent 55%),linear-gradient(160deg,#1a0703,#080301);--hb-scrim:rgba(10,3,1,.55)}
 html[data-hb-bg="preset:galaxy"]{--hb-bg:radial-gradient(circle at 25% 22%,rgba(255,94,196,.8),transparent 42%),radial-gradient(circle at 72% 58%,rgba(75,107,255,.75),transparent 46%),linear-gradient(160deg,#0a0722,#03020c);--hb-scrim:rgba(3,2,10,.55)}
 html[data-hb-bg="preset:night"]{--hb-bg:radial-gradient(circle at 50% 0%,#0d1b2a,#02060b 70%);--hb-scrim:rgba(1,4,8,.35)}
-html[data-hb-bg="color"]{--hb-bg:var(--hb-bg-img,#07120c);--hb-scrim:rgba(0,0,0,.12)}
-html[data-hb-bg="grad"]{--hb-bg:var(--hb-bg-img,linear-gradient(160deg,#00d4ff,#001a4d));--hb-scrim:rgba(0,0,0,.28)}
-html[data-hb-bg="image"]{--hb-bg:var(--hb-bg-img,none);--hb-scrim:rgba(2,6,10,.62)}
+html[data-hb-bg^="color"]{--hb-bg:var(--hb-bg-img,#07120c);--hb-scrim:rgba(0,0,0,.12)}
+html[data-hb-bg^="grad"]{--hb-bg:var(--hb-bg-img,linear-gradient(160deg,#00d4ff,#001a4d));--hb-scrim:rgba(0,0,0,.28)}
+html[data-hb-bg^="image"]{--hb-bg:var(--hb-bg-img,none);--hb-scrim:rgba(2,6,10,.62)}
 
 #vip-features{margin:18px auto 6px;padding:0 clamp(7px,1.9vw,17px);max-width:1200px}
 .vip-wrap{background:linear-gradient(160deg,rgba(24,16,44,.92),rgba(8,10,18,.94));border:1px solid rgba(168,85,247,.35);border-radius:clamp(14px,3vw,22px);padding:clamp(12px,3vw,22px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -2616,8 +2616,8 @@ function save(v,imgUrl,scrim){
  var d=document.documentElement;
  if(!v){d.removeAttribute('data-hb-bg');d.style.removeProperty('--hb-bg-img');d.style.removeProperty('--hb-scrim');try{localStorage.removeItem('hb_bg_v1')}catch(e){}return;}
  var t=v.split(':')[0];
- d.setAttribute('data-hb-bg',t);
- var o={t:t};
+ d.setAttribute('data-hb-bg',v);
+ var o={t:v};
  if(t==='image'){d.style.setProperty('--hb-bg-img','url("'+imgUrl+'")');o.i=imgUrl;}
  else if(t==='color'||t==='grad'){d.style.setProperty('--hb-bg-img',SW[v]?SW[v].sw:v);}
  var sc=scrim!=null?scrim:(SW[v]?SW[v].scrim:null);
