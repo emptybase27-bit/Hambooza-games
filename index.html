@@ -253,20 +253,17 @@ header{background:rgba(7,14,17,.92)!important;backdrop-filter:blur(18px);border-
 <style id="ramadan-banner-sizing">
 .ramadan-teaser{
   display:flex;justify-content:center;align-items:center;
-  width:min(78%,800px);max-width:calc(100% - 28px);
+  width:min(80%,720px);max-width:calc(100% - 28px);
   margin:16px auto 22px;padding:0;border:0;background:transparent;
-  border-radius:22px;box-shadow:none;overflow:visible;
+  border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.45);
+  overflow:hidden;
 }
 .ramadan-banner{
-  display:block;width:100%;height:auto;max-height:250px;
-  object-fit:cover;border-radius:20px;
-  border:2px solid rgba(156,255,53,.55);
-  box-shadow:0 14px 38px rgba(0,0,0,.5),0 0 26px rgba(120,255,60,.18),inset 0 0 0 1px rgba(255,255,255,.06);
-  filter:saturate(1.05);
+  display:block;width:100%;height:auto;
+  border-radius:inherit;border:0;filter:none;
 }
 @media(max-width:650px){
-  .ramadan-teaser{width:92%;max-width:520px;margin:12px auto 16px}
-  .ramadan-banner{max-height:185px;border-radius:16px}
+  .ramadan-teaser{width:92%;max-width:520px;margin:12px auto 16px;border-radius:18px}
 }
 </style>
 
@@ -510,7 +507,7 @@ nav a:hover{
   border:1px solid rgba(181,255,56,.16)!important;border-radius:14px;
 }
 .empty-state{border:1px dashed rgba(181,255,56,.3)!important}
-.ramadan-teaser{filter:drop-shadow(0 0 16px rgba(155,255,55,.12))}
+.ramadan-teaser{filter:none}
 footer{
   background:#030805!important;border-top:1px solid rgba(181,255,56,.2)!important;
 }
@@ -1807,7 +1804,7 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 .game-card{background:linear-gradient(150deg,rgba(24,39,38,.78),rgba(8,20,20,.78))!important;border-color:rgba(190,255,150,.22)!important;box-shadow:0 14px 38px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.045)!important}
 .tools-panel,.request-panel{background:rgba(17,27,32,.72)!important;border-color:rgba(190,255,150,.2)!important}
 .hero{background:linear-gradient(135deg,rgba(14,30,22,.78),rgba(9,18,23,.80)),radial-gradient(circle at 50% 0%,rgba(156,255,53,.18),transparent 60%)!important}
-.ramadan-teaser{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
+.ramadan-teaser{background:transparent!important;border:0!important;padding:0!important;overflow:hidden!important;box-shadow:0 16px 40px rgba(0,0,0,.45)!important}
 /* Account dialogs and popups get stronger glass for separation from the page. */
 .modal,.modal-content,.hb-modal,.hb-modal-content,[role="dialog"],#hb-account-modal .modal-content{background:rgba(9,22,17,.84)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;border-color:rgba(170,255,110,.28)!important}
 #hb-loading-screen{font-family:var(--hb-arabic-font)!important}
