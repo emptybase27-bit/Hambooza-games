@@ -1575,7 +1575,7 @@ function sendGameRequest() {
   if(!user){
    view.innerHTML='<p>أنشئ حسابك باسم مستخدم وكلمة مرور، وبعدها تقدر تعمل لايك وكومنت وتختار صورتك الشخصية.</p>'+
     '<div class="hb-auth-switch"><button type="button" class="hb-auth-btn" id="hb-mode-login">تسجيل الدخول</button><button type="button" class="hb-auth-btn hb-auth-secondary" id="hb-mode-signup">إنشاء حساب</button></div>'+
-    '<div id="hb-login-name-wrap"><label for="hb-login-username">اسم المستخدم</label><input id="hb-login-username" maxlength="24" autocomplete="username" placeholder="اكتب اسم المستخدم"></div>'+
+    '<div id="hb-login-name-wrap"><label for="hb-login-username">اسم المستخدم</label><input id="hb-login-username" maxlength="64" autocomplete="username" placeholder="اسم المستخدم أو الإيميل"></div>'+
     '<div id="hb-signup-name-wrap" hidden><label for="hb-auth-username">اسم المستخدم</label><input id="hb-auth-username" maxlength="24" autocomplete="username" placeholder="اكتب اسم المستخدم"></div>'+
     '<label for="hb-auth-password">كلمة المرور</label><input id="hb-auth-password" type="password" minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل">'+
     '<div id="hb-auth-confirm-wrap" hidden><label for="hb-auth-confirm">تأكيد كلمة المرور</label><input id="hb-auth-confirm" type="password" minlength="8" autocomplete="new-password" placeholder="اكتب كلمة المرور مرة ثانية"></div>'+
@@ -1599,10 +1599,14 @@ function sendGameRequest() {
    submit.onclick=async()=>{
     const password=pass.value;
     const username=(mode==='signup'?$('#hb-auth-username').value:$('#hb-login-username').value).trim();
-    if(username.length<3||username.length>24){showStatus($('#hb-auth-status'),'اسم المستخدم لازم يكون من 3 إلى 24 حرف.');return}
-    if(!/^[A-Za-z0-9_.-]+$/.test(username)){showStatus($('#hb-auth-status'),'استخدم حروف إنجليزية أو أرقام أو _ أو . أو - في اسم المستخدم.');return}
+    const isEmail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(username);
+    if(isEmail&&mode==='signup'){showStatus($('#hb-auth-status'),'الإيميل بيشتغل في تسجيل الدخول بس. اختار اسم مستخدم للحساب الجديد.');return}
+    if(!isEmail){
+      if(username.length<3||username.length>24){showStatus($('#hb-auth-status'),'اسم المستخدم لازم يكون من 3 إلى 24 حرف.');return}
+      if(!/^[A-Za-z0-9_.-]+$/.test(username)){showStatus($('#hb-auth-status'),'استخدم حروف إنجليزية أو أرقام أو _ أو . أو - في اسم المستخدم، أو اكتب إيميلك كامل.');return}
+    }
     if(password.length<8){showStatus($('#hb-auth-status'),'كلمة المرور لازم تكون 8 أحرف على الأقل.');return}
-    const authEmail='hb'+Array.from(username.toLowerCase()).map(c=>c.codePointAt(0).toString(16)).join('')+'@accounts.hambooza.invalid';
+    const authEmail=isEmail?username.toLowerCase():'hb'+Array.from(username.toLowerCase()).map(c=>c.codePointAt(0).toString(16)).join('')+'@accounts.hambooza.invalid';
     submit.disabled=true;
     try{
      if(mode==='signup'){
