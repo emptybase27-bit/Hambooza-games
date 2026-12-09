@@ -3209,6 +3209,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function clear(){
     var box=document.getElementById('hb-vip-promo');
     if(box)box.remove();
+    var lk=document.querySelector('.vip-lock');
+    if(lk)lk.remove();
   }
   function check(){
     var db=window.hbSupabase;if(!db||!db.auth)return;
