@@ -1683,7 +1683,7 @@ function authErrorMessage(e){
   async function load(){const [{data:likes,error:le},{data:comments,error:ce}]=await Promise.all([db.from('hb_social_likes').select('user_id').eq('item_key',meta.key),db.from('hb_social_comments').select('id,user_id,body,created_at,parent_id').eq('item_key',meta.key).order('created_at',{ascending:true})]);if(le||ce){like.textContent='♡ لايك';toggle.textContent='💬 التعليقات';list.textContent='تعذر تحميل التفاعل. تأكد من تشغيل ملف SQL.';return}const liked=!!user&&(likes||[]).some(x=>x.user_id===user.id);like.textContent=(liked?'♥':'♡')+' لايك '+(likes||[]).length;like.classList.toggle('is-liked',liked);toggle.textContent='💬 التعليقات ('+(comments||[]).length+')';list.replaceChildren();if(!comments?.length){const empty=document.createElement('div');empty.className='hb-social-empty';empty.textContent='لسه مفيش تعليقات. ابدأ أول تعليق!';list.append(empty)}
    const ids=[...new Set((comments||[]).map(c=>c.user_id))];let profiles={};if(ids.length){const {data:users}=await db.from('hb_profiles').select('id,display_name,avatar_url').in('id',ids);(users||[]).forEach(p=>profiles[p.id]=p)}
    if(user&&ids.includes(user.id)){const mine=profile();profiles[user.id]={id:user.id,display_name:mine.name,avatar_url:mine.avatar};}
-   const kids={};(comments||[]).forEach(c=>{if(c.parent_id)(kids[c.parent_id]=kids[c.parent_id]||[]).push(c)});(comments||[]).filter(c=>!c.parent_id).forEach(c=>{const p=profiles[c.user_id]||{};const box=document.createElement('div');box.className='hb-social-comment';box.dataset.hbUser=c.user_id;const head=document.createElement('div');head.className='hb-social-comment-head';const img=document.createElement('img');img.src=p.avatar_url||avatarFallback;img.alt='';const name=document.createElement('small');name.textContent=p.display_name||'لاعب';if(p.is_verified){name.classList.add('hb-name-verified');name.setAttribute('role','button');name.tabIndex=0;name.title='افتح الحساب';name.onclick=function(ev){ev.stopPropagation();if(window.hbOpenProfileView)window.hbOpenProfileView(c.user_id)};}head.append(img,name);if(user&&user.id===c.user_id){const del=document.createElement('button');del.type='button';del.textContent='حذف';del.onclick=async()=>{const {error}=await db.from('hb_social_comments').delete().eq('id',c.id).eq('user_id',user.id);if(error)alert('تعذر حذف التعليق');else load()};head.append(del)}const body=document.createElement('div');body.textContent=c.body;box.append(head,body);(kids[c.id]||[]).forEach(r=>{const rp=profiles[r.user_id]||{};const rb=document.createElement('div');rb.className='hb-social-comment hb-social-reply';rb.dataset.hbUser=r.user_id;const rh=document.createElement('div');rh.className='hb-social-comment-head';const ri=document.createElement('img');ri.src=rp.avatar_url||avatarFallback;ri.alt='';const rn=document.createElement('small');rn.className='hb-reply-name';rn.textContent=(rp.display_name||'حمبوظة')+' · رد الموقع';rh.append(ri,rn);const rbody=document.createElement('div');rbody.textContent=r.body;rb.append(rh,rbody);box.append(rb)});list.append(box)});
+   const kids={};(comments||[]).forEach(c=>{if(c.parent_id)(kids[c.parent_id]=kids[c.parent_id]||[]).push(c)});(comments||[]).filter(c=>!c.parent_id).forEach(c=>{const p=profiles[c.user_id]||{};const box=document.createElement('div');box.className='hb-social-comment';box.dataset.hbUser=c.user_id;box.dataset.hbComment=c.id;const head=document.createElement('div');head.className='hb-social-comment-head';const img=document.createElement('img');img.src=p.avatar_url||avatarFallback;img.alt='';const name=document.createElement('small');name.textContent=p.display_name||'لاعب';if(p.is_verified){name.classList.add('hb-name-verified');name.setAttribute('role','button');name.tabIndex=0;name.title='افتح الحساب';name.onclick=function(ev){ev.stopPropagation();if(window.hbOpenProfileView)window.hbOpenProfileView(c.user_id)};}head.append(img,name);if(user&&user.id===c.user_id){const del=document.createElement('button');del.type='button';del.textContent='حذف';del.onclick=async()=>{const {error}=await db.from('hb_social_comments').delete().eq('id',c.id).eq('user_id',user.id);if(error)alert('تعذر حذف التعليق');else load()};head.append(del)}const body=document.createElement('div');body.textContent=c.body;box.append(head,body);(kids[c.id]||[]).forEach(r=>{const rp=profiles[r.user_id]||{};const rb=document.createElement('div');rb.className='hb-social-comment hb-social-reply';rb.dataset.hbUser=r.user_id;rb.dataset.hbComment=r.id;const rh=document.createElement('div');rh.className='hb-social-comment-head';const ri=document.createElement('img');ri.src=rp.avatar_url||avatarFallback;ri.alt='';const rn=document.createElement('small');rn.className='hb-reply-name';rn.textContent=(rp.display_name||'حمبوظة')+' · رد الموقع';rh.append(ri,rn);const rbody=document.createElement('div');rbody.textContent=r.body;rb.append(rh,rbody);box.append(rb)});list.append(box)});
   }
   like.onclick=async()=>{if(!user){openModal('hb-account-modal');return}const {data:existing}=await db.from('hb_social_likes').select('user_id').eq('item_key',meta.key).eq('user_id',user.id).maybeSingle();let res;if(existing)res=await db.from('hb_social_likes').delete().eq('item_key',meta.key).eq('user_id',user.id);else res=await db.from('hb_social_likes').insert({item_key:meta.key,item_type:meta.kind});if(res.error)alert('تعذر تسجيل اللايك: '+res.error.message);else load()};
   toggle.onclick=()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))load()};form.onsubmit=async e=>{e.preventDefault();if(!user){openModal('hb-account-modal');return}const body=input.value.trim();if(!body)return;send.disabled=true;try{const mine=profile();const {error:syncError}=await db.from('hb_profiles').upsert({id:user.id,display_name:mine.name,avatar_url:mine.avatar},{onConflict:'id'});if(syncError)throw syncError;const {data:ins,error}=await db.from('hb_social_comments').insert({item_key:meta.key,item_type:meta.kind,body}).select('id').single();if(error)throw error;input.value='';await load();if(ins&&ins.id){try{const ss=await db.auth.getSession();const at=ss&&ss.data&&ss.data.session?ss.data.session.access_token:'';if(at){send.disabled=true;send.textContent='الرد جاي...';await fetch(db.supabaseUrl+'/functions/v1/hambooza-comment-reply',{method:'POST',headers:{'content-type':'application/json',apikey:db.supabaseKey,authorization:'Bearer '+at},body:JSON.stringify({comment_id:String(ins.id),title:meta.title||''})});await load()}}catch(e){}finally{send.disabled=false;send.textContent='نشر'}}}catch(err){alert('تعذر نشر التعليق: '+err.message)}finally{send.disabled=false}};
@@ -2003,6 +2003,7 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
         if(d&&!isNaN(d.getTime()))item.appendChild(el('small',null,d.toLocaleDateString('ar-EG',{month:'long',day:'numeric'})));
         item.onclick=function(){
           db.from('hb_notification_reads').insert({notification_id:n.id,user_id:state.user.id}).then(function(){loadNotifications(db);});
+          if(n.link&&window.hbOpenNoteLink&&window.hbOpenNoteLink(n.link))return;
           if(n.link&&/^https?:\/\//i.test(n.link))window.open(n.link,'_blank','noopener');
         };
         panel.appendChild(item);
@@ -3009,6 +3010,51 @@ function wait(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait); else wait();
 })();
 
+</script>
+<style id="hb-notify-style">
+.hb-social-comment.hb-flash{animation:hbFlash 3.6s ease}
+@keyframes hbFlash{0%,100%{box-shadow:0 0 0 0 rgba(183,255,54,0)}12%{box-shadow:0 0 0 2px #b7ff36,0 0 22px rgba(183,255,54,.45)}70%{box-shadow:0 0 0 2px rgba(183,255,54,.55),0 0 14px rgba(183,255,54,.25)}}
+</style>
+<script id="hb-notify-wire">
+(function(){
+  function open(link){
+    try{
+      var m=/hb-c-(\d+)/.exec(String(link||''));
+      if(!m)return false;
+      var box=document.querySelector('[data-hb-comment="'+m[1]+'"]');
+      if(!box)return false;
+      var panel=box.closest?box.closest('.hb-social-comments'):null;
+      if(panel)panel.classList.add('open');
+      var reply=box.querySelector('.hb-social-reply');
+      var target=reply||box;
+      try{target.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){target.scrollIntoView();}
+      [box,reply].forEach(function(n){
+        if(!n)return;
+        n.classList.remove('hb-flash');
+        void n.offsetWidth;
+        n.classList.add('hb-flash');
+        setTimeout(function(){n.classList.remove('hb-flash');},4200);
+      });
+      var p=document.getElementById('hb-bell-panel');
+      if(p)p.classList.remove('open');
+      return true;
+    }catch(e){return false;}
+  }
+  window.hbOpenNoteLink=open;
+  function tryHash(){
+    var h=String(location.hash||'');
+    if(h.indexOf('hb-c-')<0)return;
+    var n=0;
+    (function go(){
+      if(open(h))return;
+      if(++n>12)return;
+      setTimeout(go,800);
+    })();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tryHash,1500);});
+  else setTimeout(tryHash,1500);
+  window.addEventListener('hashchange',tryHash);
+})();
 </script>
 </body>
 </html>
