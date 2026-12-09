@@ -1005,9 +1005,10 @@ function sendGameRequest() {
   var label=document.getElementById('hb-loading-percent');
   if(!screen||!fill||!label)return;
 
-  var duration=12000;
+  var duration=1100;
+  var maxWait=4000;
   var started=Date.now();
-  var pageLoaded=document.readyState==='complete';
+  var pageLoaded=document.readyState!=='loading';
   var finished=false;
 
   function paint(value){
@@ -1016,11 +1017,15 @@ function sendGameRequest() {
     label.textContent=Math.round(progress)+'%';
   }
 
+  function ready(){
+    return pageLoaded || document.readyState!=='loading';
+  }
+
   function tick(){
     var elapsed=Date.now()-started;
-    // Smooth progress reaches 100% at exactly 12 seconds.
+    // The bar fills in about a second; the screen clears as soon as the page is usable.
     paint(Math.min(99, (elapsed/duration)*100));
-    if(elapsed>=duration && pageLoaded){
+    if((elapsed>=duration && ready()) || elapsed>=maxWait){
       finish();
     }
   }
@@ -1036,6 +1041,10 @@ function sendGameRequest() {
     },500);
   }
 
+  document.addEventListener('DOMContentLoaded',function(){
+    pageLoaded=true;
+    tick();
+  });
   window.addEventListener('load',function(){
     pageLoaded=true;
     tick();
