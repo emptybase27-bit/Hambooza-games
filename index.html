@@ -3183,5 +3183,52 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('hb-supabase-ready',check);
 })();
 </script>
+<script id="hb-vip-cta">
+(function(){
+  var OWNER='f1912479-0b60-47b4-8072-6d5e9916278c';
+  function openOffer(){
+    var l=document.getElementById('hb-vip-link');
+    if(!l)return;
+    try{l.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));}catch(e){l.click();}
+  }
+  function cta(){
+    var host=document.querySelector('#vip-features .vip-wrap');
+    if(!host||document.getElementById('hb-vip-cta'))return;
+    var box=document.createElement('div');box.id='hb-vip-cta';
+    var t=document.createElement('strong');t.textContent='VIP مجانا 👑';
+    var d=document.createElement('p');d.textContent='الخلفيات والإطارات لأعضاء VIP. تقدر تاخد VIP 24 ساعة مجاناً: اعمل لايك على كل الألعاب والمنشورات.';
+    var b=document.createElement('button');b.type='button';b.className='vip-btn';b.textContent='خد VIP مجانا 👑';
+    b.onclick=openOffer;
+    box.appendChild(t);box.appendChild(d);box.appendChild(b);
+    host.insertBefore(box,host.firstChild);
+  }
+  function clear(){
+    var box=document.getElementById('hb-vip-cta');
+    if(box)box.remove();
+  }
+  function check(){
+    var db=window.hbSupabase;if(!db||!db.auth)return;
+    db.auth.getSession().then(function(s){
+      var se=s&&s.data?s.data.session:null;
+      if(!se){cta();return;}
+      var uid=se.user.id;
+      if(uid===OWNER){clear();return;}
+      db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',uid).maybeSingle().then(function(r){
+        var p=r&&r.data?r.data:null;
+        var vip=!!(p&&(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()))));
+        if(vip)clear();else cta();
+      });
+    });
+  }
+  var n=0,iv=setInterval(function(){ if(window.hbSupabase&&document.querySelector('#vip-features .vip-wrap')){clearInterval(iv);check();} if(++n>80)clearInterval(iv); },300);
+  document.addEventListener('hb-supabase-ready',check);
+})();
+</script>
+<style id="hb-vip-cta-style">
+#hb-vip-cta{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,214,102,.45);background:linear-gradient(120deg,rgba(255,214,102,.14),rgba(255,214,102,.03))}
+#hb-vip-cta strong{color:#ffe08a;font-size:1.05rem}
+#hb-vip-cta p{margin:0;color:#dfe9df;font-size:13px;line-height:1.7}
+#hb-vip-cta .vip-btn{align-self:stretch}
+</style>
 </body>
 </html>
