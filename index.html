@@ -3018,6 +3018,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="hb-notify-style">
 .hb-social-comment.hb-flash{animation:hbFlash 3.6s ease}
 @keyframes hbFlash{0%,100%{box-shadow:0 0 0 0 rgba(183,255,54,0)}12%{box-shadow:0 0 0 2px #b7ff36,0 0 22px rgba(183,255,54,.45)}70%{box-shadow:0 0 0 2px rgba(183,255,54,.55),0 0 14px rgba(183,255,54,.25)}}
+
+@media(max-width:720px){
+  .games-grid>.game-card:has(.hb-social-comments.open),
+  .hb-live-list>.hb-live-item:has(.hb-social-comments.open){grid-column:1/-1!important}
+  .games-grid>.game-card:has(.hb-social-comments.open) .hb-social-comments,
+  .hb-live-list>.hb-live-item:has(.hb-social-comments.open) .hb-social-comments{padding:14px}
+  .games-grid>.game-card:has(.hb-social-comments.open) .hb-social-comment,
+  .hb-live-list>.hb-live-item:has(.hb-social-comments.open) .hb-social-comment{padding:11px 13px;font-size:14px;line-height:1.7}
+  .games-grid>.game-card:has(.hb-social-comments.open) .hb-social-reply,
+  .hb-live-list>.hb-live-item:has(.hb-social-comments.open) .hb-social-reply{margin-inline-start:14px}
+}
 </style>
 <script id="hb-notify-wire">
 (function(){
