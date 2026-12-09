@@ -2575,12 +2575,12 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 @media (max-width:520px){.hb-star{font-size:24px;padding:0 2px}.hb-rate-avg{font-size:15px}.hb-rate-count{font-size:13px}.hb-fav{font-size:14px;padding:10px 15px}.hb-fav .hb-fav-ico{font-size:17px}.hb-rate{gap:7px;row-gap:8px}}
 
 /* ---- one arrangement on every device: two-up cards, fluid sizes ---- */
-.games-grid,#games .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(8px,2.2vw,22px)!important}
+.games-grid,#games .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(6px,1.8vw,22px)!important}
 .games-grid>.game-card,#games .games-grid>.game-card{min-height:0!important;height:100%!important;border-radius:clamp(12px,2.6vw,19px)!important}
-.games-grid>.game-card>.game-img,#games .games-grid>.game-card>.game-img{height:clamp(92px,26vw,220px)!important;min-height:0!important;flex:0 0 auto!important;aspect-ratio:auto!important}
-.games-grid>.game-card>.game-info,#games .games-grid>.game-card>.game-info{padding:clamp(8px,2.4vw,18px)!important}
-.games-grid>.game-card .game-title,#games .games-grid>.game-card .game-title{font-size:clamp(.78rem,2.6vw,1.05rem)!important;min-height:0!important;line-height:1.45!important;margin:0 0 6px!important}
-.games-grid>.game-card .game-desc,#games .games-grid>.game-card .game-desc{font-size:clamp(.64rem,2.1vw,.86rem)!important;min-height:0!important;line-height:1.6!important;margin:0 0 8px!important}
+.games-grid>.game-card>.game-img,#games .games-grid>.game-card>.game-img{height:clamp(126px,40vw,240px)!important;min-height:0!important;flex:0 0 auto!important;aspect-ratio:auto!important}
+.games-grid>.game-card>.game-info,#games .games-grid>.game-card>.game-info{padding:clamp(10px,2.8vw,18px)!important}
+.games-grid>.game-card .game-title,#games .games-grid>.game-card .game-title{font-size:clamp(.88rem,3.1vw,1.15rem)!important;min-height:0!important;line-height:1.45!important;margin:0 0 6px!important}
+.games-grid>.game-card .game-desc,#games .games-grid>.game-card .game-desc{font-size:clamp(.72rem,2.3vw,.9rem)!important;min-height:0!important;line-height:1.6!important;margin:0 0 8px!important}
 .games-grid>.game-card .game-meta,#games .games-grid>.game-card .game-meta{gap:5px!important;min-height:0!important}
 .games-grid>.game-card .game-meta span,#games .games-grid>.game-card .game-meta span{font-size:clamp(.58rem,1.9vw,.78rem)!important;padding:3px 8px!important}
 .games-grid>.game-card>.download-btns,#games .games-grid>.game-card>.download-btns{padding:0 clamp(8px,2.4vw,18px) clamp(8px,2.4vw,18px)!important}
@@ -2592,6 +2592,10 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 .hb-rate-count{font-size:clamp(11px,3vw,13px)!important}
 .games-grid>.game-card .hb-extra-toggle,#games .games-grid>.game-card .hb-extra-toggle{padding:clamp(6px,1.8vw,17px) clamp(6px,1.8vw,16px)!important;font-size:clamp(.6rem,1.9vw,.95rem)!important;gap:6px!important;line-height:1.35!important}
 .games-grid>.game-card .hb-extra-toggle span,#games .games-grid>.game-card .hb-extra-toggle span{font-size:clamp(12px,3vw,18px)!important}
+@media(max-width:650px){
+ .container{padding:clamp(7px,1.9vw,17px)!important}
+ #games{padding-left:0!important;padding-right:0!important}
+}
 
 </style>
 <script id="hb-rate-wire">
