@@ -2536,5 +2536,205 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 })();
 </script>
 <span id="hb-page-end" hidden></span>
+<style id="hb-rate-style">
+.hb-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(168,85,247,.18);direction:rtl}
+.hb-stars{display:flex;gap:1px;direction:ltr}
+.hb-star{background:none;border:0;padding:0 1px;font-size:15px;line-height:1;color:#3a3a44;cursor:pointer;transition:transform .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.hb-star.on{color:#a855f7;text-shadow:0 0 6px rgba(168,85,247,.55)}
+.hb-star.mine{color:#c0c0c0;text-shadow:0 0 6px rgba(192,192,192,.5)}
+.hb-star:active{transform:scale(1.25)}
+.hb-rate-avg{font-size:12px;color:#c0c0c0;font-weight:700}
+.hb-rate-count{font-size:11px;color:#8b8b96}
+.hb-fav{margin-inline-start:auto;background:none;border:0;font-size:17px;line-height:1;color:#8b8b96;cursor:pointer;transition:transform .18s,color .18s;-webkit-tap-highlight-color:transparent}
+.hb-fav.on{color:#a855f7;text-shadow:0 0 8px rgba(168,85,247,.6)}
+.hb-fav:active{transform:scale(1.3)}
+.hb-pop{animation:hbRatePop .42s ease}
+@keyframes hbRatePop{0%{transform:scale(1)}40%{transform:scale(1.015)}100%{transform:scale(1)}}
+.hb-hidden{display:none!important}
+.hb-fav-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid rgba(168,85,247,.35);border-radius:14px;background:rgba(168,85,247,.08);color:#e7e7ee;font-size:13px;direction:rtl}
+.hb-fav-all{margin-inline-start:auto;background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.45);color:#e7e7ee;border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer}
+.hb-fav-empty{margin:0;color:#b9b9c4;font-size:12px}
+.hb-fav-link{color:#c0c0c0!important}
+#hb-rate-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(10,10,14,.96);color:#eee;border:1px solid rgba(168,85,247,.45);border-radius:12px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999;max-width:88vw;text-align:center;direction:rtl}
+#hb-rate-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:520px){.hb-star{font-size:14px}.hb-fav{font-size:16px}.hb-rate{gap:4px}}
+
+</style>
+<script id="hb-rate-wire">
+(function(){
+'use strict';
+var db=null, state={user:null,games:[],stats:{},mine:{},favs:{},booted:false,onlyFavs:false};
+function norm(t){return String(t||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ؤئ]/g,'ء').replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim();}
+function q(s,r){return (r||document).querySelector(s);}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function toast(msg){
+  var t=q('#hb-rate-toast');
+  if(!t){t=el('div','');t.id='hb-rate-toast';document.body.appendChild(t);}
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);
+}
+var RULES=[[/تاكسي|taxi|alexandria/],[/gta|جاتا|grand theft/],[/back.?rooms|باكرومز|باك روم/],[/minecraft|ماين ?كرافت/]];
+function findCard(g){
+  var cards=qa('#games .game-card'), n=norm(g.name);
+  var hit=cards.filter(function(c){var t=q('.game-title',c);return t&&norm(t.textContent)===n;})[0];
+  if(hit)return hit;
+  for(var i=0;i<RULES.length;i++){ if(RULES[i][0].test(n)){
+    var f=cards.filter(function(c){return RULES[i][0].test(norm((c.dataset.search||'')+' '+(c.innerText||'')));})[0];
+    if(f)return f; } }
+  return null;
+}
+function statsFor(id){ return state.stats[id]||{avg_rating:0,rating_count:0}; }
+function buildBar(card,g){
+  var bar=q('.hb-rate',card);
+  if(bar)return bar;
+  bar=el('div','hb-rate'); bar.dataset.game=g.id;
+  var stars=el('div','hb-stars');
+  for(var i=1;i<=5;i++){ var b=el('button','hb-star'); b.type='button'; b.setAttribute('data-v',i); b.setAttribute('aria-label','تقييم '+i+' من 5'); b.innerHTML='&#9733;'; stars.appendChild(b); }
+  bar.appendChild(stars);
+  bar.appendChild(el('span','hb-rate-avg',''));
+  bar.appendChild(el('span','hb-rate-count',''));
+  var fav=el('button','hb-fav'); fav.type='button'; fav.setAttribute('aria-label','إضافة للمفضلة'); fav.innerHTML='&#9825;';
+  bar.appendChild(fav);
+  card.appendChild(bar);
+  return bar;
+}
+function paintCard(id){
+  var g=state.games.filter(function(x){return x.id===id;})[0]; if(!g)return;
+  var card=findCard(g); if(!card)return;
+  card.dataset.gameId=id;
+  var bar=buildBar(card,g);
+  var s=statsFor(id), mine=state.mine[id]||0;
+  var avg=q('.hb-rate-avg',bar), cnt=q('.hb-rate-count',bar);
+  avg.textContent = s.rating_count>0 ? Number(s.avg_rating).toFixed(1) : '—';
+  cnt.textContent = s.rating_count>0 ? '('+s.rating_count+')' : 'لا تقييمات';
+  var fill = mine || Math.round(Number(s.avg_rating)||0);
+  qa('.hb-star',bar).forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-v'))<=fill); b.classList.toggle('mine', Number(b.getAttribute('data-v'))<=mine); });
+  var fav=q('.hb-fav',bar);
+  var isFav=!!state.favs[id];
+  fav.classList.toggle('on',isFav); fav.innerHTML=isFav?'&#9829;':'&#9825;';
+  fav.setAttribute('aria-pressed',isFav?'true':'false');
+  fav.setAttribute('aria-label',isFav?'إزالة من المفضلة':'إضافة للمفضلة');
+}
+function paintAll(){ state.games.forEach(function(g){ paintCard(g.id); }); applyFavFilter(); }
+function needLogin(){
+  toast('سجّل الدخول الأول عشان تقيّم أو تضيف للمفضلة');
+  var t=q('#hb-account-trigger'); if(t)t.click();
+}
+function refreshStats(ids){
+  return db.from('game_rating_stats').select('*').then(function(r){
+    if(!r.error&&r.data){ r.data.forEach(function(row){ state.stats[row.game_id]={avg_rating:row.avg_rating,rating_count:row.rating_count}; }); }
+  });
+}
+function loadMine(){
+  if(!state.user){ state.mine={}; state.favs={}; return Promise.resolve(); }
+  return Promise.all([
+    db.from('game_ratings').select('game_id,rating').eq('user_id',state.user.id),
+    db.from('user_favorites').select('game_id').eq('user_id',state.user.id)
+  ]).then(function(res){
+    state.mine={}; state.favs={};
+    (res[0].data||[]).forEach(function(r){ state.mine[r.game_id]=r.rating; });
+    (res[1].data||[]).forEach(function(r){ state.favs[r.game_id]=true; });
+  });
+}
+function rate(id,v){
+  if(!state.user){ needLogin(); return; }
+  var card=findCard(state.games.filter(function(g){return g.id===id;})[0]||{name:''});
+  db.from('game_ratings').upsert({game_id:id,user_id:state.user.id,rating:v},{onConflict:'game_id,user_id'}).then(function(r){
+    if(r.error){ toast('تعذر حفظ التقييم، حاول تاني'); return; }
+    state.mine[id]=v;
+    refreshStats([id]).then(function(){ paintCard(id); });
+    if(card){ card.classList.add('hb-pop'); setTimeout(function(){card.classList.remove('hb-pop');},420); }
+    toast('تم حفظ تقييمك: '+v+' من 5');
+  });
+}
+function toggleFav(id){
+  if(!state.user){ needLogin(); return; }
+  var on=!!state.favs[id];
+  var p = on ? db.from('user_favorites').delete().eq('game_id',id).eq('user_id',state.user.id)
+             : db.from('user_favorites').insert({game_id:id,user_id:state.user.id});
+  p.then(function(r){
+    if(r.error){ toast('تعذر تحديث المفضلة، حاول تاني'); return; }
+    if(on){ delete state.favs[id]; toast('اتشالت من المفضلة'); } else { state.favs[id]=true; toast('اتضافت لألعابك المفضلة'); }
+    paintCard(id); applyFavFilter();
+  });
+}
+function applyFavFilter(){
+  var cards=qa('#games .game-card');
+  var note=q('#hb-fav-note');
+  if(!state.onlyFavs){ cards.forEach(function(c){ c.classList.remove('hb-hidden'); }); if(note)note.remove(); return; }
+  var shown=0;
+  cards.forEach(function(c){
+    var keep=!!state.favs[c.dataset.gameId];
+    c.classList.toggle('hb-hidden',!keep); if(keep)shown++;
+  });
+  if(!note){
+    note=el('div',''); note.id='hb-fav-note';
+    var wrap=el('div','hb-fav-note');
+    wrap.appendChild(el('span','','ألعابك المفضلة ('+shown+')'));
+    var btn=el('button','hb-fav-all','عرض كل الألعاب'); btn.type='button';
+    btn.addEventListener('click',function(){ state.onlyFavs=false; applyFavFilter(); });
+    wrap.appendChild(btn);
+    var grid=q('#games .games-grid');
+    if(grid&&grid.parentNode)grid.parentNode.insertBefore(wrap,grid);
+    else q('#games').appendChild(wrap);
+  } else {
+    var s=q('#hb-fav-note span'); if(s)s.textContent='ألعابك المفضلة ('+shown+')';
+  }
+  if(shown===0){
+    var empty=el('p','hb-fav-empty','مفيش ألعاب في المفضلة لسه. اضغط القلب على أي لعبة.');
+    q('#hb-fav-note').appendChild(empty);
+  } else { var e2=q('.hb-fav-empty'); if(e2)e2.remove(); }
+}
+function addNav(){
+  var nav=q('header nav')||q('nav'); if(!nav||q('#hb-fav-link'))return;
+  var a=el('a','hb-fav-link','ألعابي المفضلة'); a.href='#games'; a.id='hb-fav-link';
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    if(!state.user){ needLogin(); return; }
+    state.onlyFavs=true; applyFavFilter();
+    var g=q('#games'); if(g)g.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  nav.appendChild(a);
+}
+function bind(){
+  document.addEventListener('click',function(ev){
+    var st=ev.target.closest?ev.target.closest('.hb-star'):null;
+    if(st){ var bar=st.closest('.hb-rate'); if(bar) rate(bar.dataset.game, Number(st.getAttribute('data-v'))); return; }
+    var fv=ev.target.closest?ev.target.closest('.hb-fav'):null;
+    if(fv){ var b2=fv.closest('.hb-rate'); if(b2) toggleFav(b2.dataset.game); return; }
+  },true);
+}
+function boot(){
+  db=window.hbSupabase;
+  db.auth.getSession().then(function(s){ state.user=(s&&s.data&&s.data.session)?s.data.session.user:null; return loadAll(); });
+  db.auth.onAuthStateChange(function(_e,s){ state.user=s?s.user:null; loadMine().then(paintAll); });
+  bind(); addNav();
+}
+function loadAll(){
+  return Promise.all([
+    db.from('site_games').select('id,name').order('sort_order',{ascending:true}),
+    db.from('game_rating_stats').select('*'),
+    loadMine()
+  ]).then(function(res){
+    state.games=(res[0].data||[]);
+    state.stats={};
+    (res[1].data||[]).forEach(function(r){ state.stats[r.game_id]={avg_rating:r.avg_rating,rating_count:r.rating_count}; });
+    paintAll();
+  });
+}
+function wait(){
+  if(window.hbSupabase&&window.hbSupabase.from){ boot(); return; }
+  if(state.booted)return; state.booted=true;
+  var n=0,t=setInterval(function(){
+    if(window.hbSupabase&&window.hbSupabase.from){ clearInterval(t); boot(); }
+    else if(++n>120){ clearInterval(t); }
+  },250);
+  document.addEventListener('hb-supabase-ready',function(){ clearInterval(t); if(window.hbSupabase&&window.hbSupabase.from) boot(); });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait); else wait();
+})();
+
+</script>
 </body>
 </html>
