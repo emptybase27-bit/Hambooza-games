@@ -297,6 +297,10 @@ header{background:rgba(7,14,17,.92)!important;backdrop-filter:blur(18px);border-
   color:#a7bbb4;font-size:13px;font-weight:700}
 #hb-loading-percent{color:#baff66;font-variant-numeric:tabular-nums}
 @media(max-width:480px){#hb-loading-inner{gap:22px}#hb-loading-logo{width:min(76vw,270px)}}
+#hb-loading-skip{display:none;margin-top:2px;border:1px solid rgba(156,255,53,.45);background:rgba(156,255,53,.08);color:#caff86;border-radius:999px;padding:10px 24px;font:900 14px Tahoma,Arial,sans-serif;cursor:pointer;transition:background .2s ease,transform .1s ease}
+#hb-loading-skip.hb-show{display:inline-block}
+#hb-loading-skip:hover{background:rgba(156,255,53,.16)}
+#hb-loading-skip:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){#hb-loading-screen,#hb-loading-fill{transition:none}}
 </style>
 
@@ -787,6 +791,7 @@ if(o.s!=null)d.style.setProperty('--hb-scrim','rgba(2,6,10,'+o.s+')');}catch(e){
       <span>جاري تجهيز الموقع...</span>
       <span id="hb-loading-percent">0%</span>
     </div>
+    <button type="button" id="hb-loading-skip" hidden>تخطي</button>
   </div>
 </div>
 
@@ -1044,6 +1049,31 @@ function sendGameRequest() {
     setTimeout(function(){
       if(screen.parentNode)screen.parentNode.removeChild(screen);
     },500);
+  }
+
+  // Skip button: verified accounts only. Nothing shows until the database confirms it.
+  var skipBtn=document.getElementById('hb-loading-skip');
+  if(skipBtn){
+    skipBtn.addEventListener('click',function(ev){ev.preventDefault();finish();});
+    (function wireSkip(){
+      var tries=0;
+      var wait=setInterval(function(){
+        tries++;
+        if(window.hbSupabase&&window.hbSupabase.auth){clearInterval(wait);reveal();}
+        else if(tries>=40){clearInterval(wait);}
+      },250);
+      function reveal(){
+        if(finished)return;
+        window.hbSupabase.auth.getSession().then(function(res){
+          var s=res&&res.data&&res.data.session;
+          if(!s||!s.user||finished)return null;
+          return window.hbSupabase.from('hb_profiles').select('is_verified').eq('id',s.user.id).maybeSingle().then(function(p){
+            if(finished)return;
+            if(p&&p.data&&p.data.is_verified===true){skipBtn.hidden=false;skipBtn.classList.add('hb-show');}
+          });
+        }).catch(function(){});
+      }
+    })();
   }
 
   document.addEventListener('DOMContentLoaded',function(){
