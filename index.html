@@ -3116,7 +3116,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    });
  }
  function build(host,prof){
-   if(q('#hb-frame-block'))return;
+   var old=q('#hb-frame-block');if(old)old.remove();
    var box=document.createElement('div');box.id='hb-frame-block';
    var h=document.createElement('h3');h.textContent='إطارات صورتك 👑';box.appendChild(h);
    var d=document.createElement('p');d.className='vip-sub';d.textContent='اختار إطار حوالين صورتك يبان في التعليقات وفي الهيدر. ميزة لأعضاء VIP بس.';box.appendChild(d);
@@ -3136,16 +3136,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    var st=document.createElement('div');st.id='hb-frame-status';box.appendChild(st);
    host.appendChild(box);mark();
  }
- function boot(){
+ function refresh(){
    var db=window.hbSupabase;if(!db)return;
    var host=q('#vip-features .vip-wrap');if(!host)return;
    db.auth.getSession().then(function(s){
      var se=s&&s.data?s.data.session:null;uid=se?se.user.id:null;
-     if(!uid){build(host,null);return;}
+     if(!uid){cur=null;build(host,null);applyMine(null);return;}
      db.from('hb_profiles').select('avatar_frame,avatar_url').eq('id',uid).maybeSingle().then(function(r){
-       var p=r&&r.data?r.data:null;cur=p?p.avatar_frame:null;build(host,p);if(cur)applyMine(cur);
+       var p=r&&r.data?r.data:null;cur=p?p.avatar_frame:null;
+       build(host,p);applyMine(cur);mark();
      });
    });
+ }
+ function boot(){
+   refresh();
+   var db=window.hbSupabase;
+   if(db&&db.auth&&db.auth.onAuthStateChange){try{db.auth.onAuthStateChange(function(){setTimeout(refresh,400);});}catch(e){}}
  }
  var n=0,iv=setInterval(function(){
    if(window.hbSupabase&&q('#vip-features .vip-wrap')){clearInterval(iv);boot();return;}
