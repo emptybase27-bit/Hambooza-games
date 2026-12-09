@@ -2538,16 +2538,18 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 <span id="hb-page-end" hidden></span>
 <style id="hb-rate-style">
 .hb-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(168,85,247,.18);direction:rtl}
-.hb-stars{display:flex;gap:1px;direction:ltr}
-.hb-star{background:none;border:0;padding:0 1px;font-size:15px;line-height:1;color:#3a3a44;cursor:pointer;transition:transform .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.hb-stars{display:flex;gap:2px;direction:ltr}
+.hb-star{background:none;border:0;padding:0 2px;font-size:23px;line-height:1;color:#3f3f49;cursor:pointer;transition:transform .15s,color .15s;-webkit-tap-highlight-color:transparent}
 .hb-star.on{color:#a855f7;text-shadow:0 0 6px rgba(168,85,247,.55)}
 .hb-star.mine{color:#c0c0c0;text-shadow:0 0 6px rgba(192,192,192,.5)}
 .hb-star:active{transform:scale(1.25)}
-.hb-rate-avg{font-size:12px;color:#c0c0c0;font-weight:700}
-.hb-rate-count{font-size:11px;color:#8b8b96}
-.hb-fav{margin-inline-start:auto;background:none;border:0;font-size:17px;line-height:1;color:#8b8b96;cursor:pointer;transition:transform .18s,color .18s;-webkit-tap-highlight-color:transparent}
-.hb-fav.on{color:#a855f7;text-shadow:0 0 8px rgba(168,85,247,.6)}
-.hb-fav:active{transform:scale(1.3)}
+.hb-rate-avg{font-size:15px;color:#e2e2ea;font-weight:800}
+.hb-rate-count{font-size:13px;color:#9a9aa6}
+.hb-fav{display:inline-flex;align-items:center;gap:7px;margin-inline-start:auto;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.5);color:#ececf3;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;transition:transform .18s,background .18s,color .18s,border-color .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.hb-fav .hb-fav-ico{font-size:16px;line-height:1;display:inline-block}
+.hb-fav .hb-fav-txt{line-height:1}
+.hb-fav.on{background:rgba(168,85,247,.34);border-color:#b06bff;color:#fff;box-shadow:0 0 14px rgba(168,85,247,.45)}
+.hb-fav:active{transform:scale(1.07)}
 .hb-pop{animation:hbRatePop .42s ease}
 @keyframes hbRatePop{0%{transform:scale(1)}40%{transform:scale(1.015)}100%{transform:scale(1)}}
 .hb-hidden{display:none!important}
@@ -2557,7 +2559,7 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 .hb-fav-link{color:#c0c0c0!important}
 #hb-rate-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(10,10,14,.96);color:#eee;border:1px solid rgba(168,85,247,.45);border-radius:12px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999;max-width:88vw;text-align:center;direction:rtl}
 #hb-rate-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media (max-width:520px){.hb-star{font-size:14px}.hb-fav{font-size:16px}.hb-rate{gap:4px}}
+@media (max-width:520px){.hb-star{font-size:24px;padding:0 2px}.hb-rate-avg{font-size:15px}.hb-rate-count{font-size:13px}.hb-fav{font-size:14px;padding:10px 15px}.hb-fav .hb-fav-ico{font-size:17px}.hb-rate{gap:7px;row-gap:8px}}
 
 </style>
 <script id="hb-rate-wire">
@@ -2594,7 +2596,7 @@ function buildBar(card,g){
   bar.appendChild(stars);
   bar.appendChild(el('span','hb-rate-avg',''));
   bar.appendChild(el('span','hb-rate-count',''));
-  var fav=el('button','hb-fav'); fav.type='button'; fav.setAttribute('aria-label','إضافة للمفضلة'); fav.innerHTML='&#9825;';
+  var fav=el('button','hb-fav'); fav.type='button'; fav.setAttribute('aria-label','إضافة للمفضلة'); fav.innerHTML='<span class="hb-fav-ico">&#9825;</span><span class="hb-fav-txt">أضف للمفضلة</span>';
   bar.appendChild(fav);
   card.appendChild(bar);
   return bar;
@@ -2612,7 +2614,7 @@ function paintCard(id){
   qa('.hb-star',bar).forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-v'))<=fill); b.classList.toggle('mine', Number(b.getAttribute('data-v'))<=mine); });
   var fav=q('.hb-fav',bar);
   var isFav=!!state.favs[id];
-  fav.classList.toggle('on',isFav); fav.innerHTML=isFav?'&#9829;':'&#9825;';
+  fav.classList.toggle('on',isFav); fav.innerHTML='<span class="hb-fav-ico">'+(isFav?'&#9829;':'&#9825;')+'</span><span class="hb-fav-txt">'+(isFav?'في المفضلة':'أضف للمفضلة')+'</span>';
   fav.setAttribute('aria-pressed',isFav?'true':'false');
   fav.setAttribute('aria-label',isFav?'إزالة من المفضلة':'إضافة للمفضلة');
 }
