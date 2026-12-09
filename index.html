@@ -3173,9 +3173,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       var se=s&&s.data?s.data.session:null;
       if(!se)return;
       var uid=se.user.id;
-      if(uid===OWNER){hideLink();return;}
+      if(uid===OWNER){hideLink();var j=0,tt=setInterval(function(){hideLink();if(++j>40)clearInterval(tt);},500);return;}
       db.from('hb_profiles').select('is_verified').eq('id',uid).maybeSingle().then(function(r){
-        if(r&&r.data&&r.data.is_verified)hideLink();
+        if(r&&r.data&&r.data.is_verified){
+          hideLink();
+          var k=0,t=setInterval(function(){hideLink();if(++k>40)clearInterval(t);},500);
+        }
       });
     });
   }
@@ -3183,7 +3186,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('hb-supabase-ready',check);
 })();
 </script>
-<script id="hb-vip-cta">
+<script id="hb-vip-promo-wire">
 (function(){
   var OWNER='f1912479-0b60-47b4-8072-6d5e9916278c';
   function openOffer(){
@@ -3193,8 +3196,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function cta(){
     var host=document.querySelector('#vip-features .vip-wrap');
-    if(!host||document.getElementById('hb-vip-cta'))return;
-    var box=document.createElement('div');box.id='hb-vip-cta';
+    if(!host||document.getElementById('hb-vip-promo'))return;
+    var box=document.createElement('div');box.id='hb-vip-promo';
     var t=document.createElement('strong');t.textContent='VIP مجانا 👑';
     var d=document.createElement('p');d.textContent='الخلفيات والإطارات لأعضاء VIP. تقدر تاخد VIP 24 ساعة مجاناً: اعمل لايك على كل الألعاب والمنشورات.';
     var b=document.createElement('button');b.type='button';b.className='vip-btn';b.textContent='خد VIP مجانا 👑';
@@ -3203,7 +3206,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     host.insertBefore(box,host.firstChild);
   }
   function clear(){
-    var box=document.getElementById('hb-vip-cta');
+    var box=document.getElementById('hb-vip-promo');
     if(box)box.remove();
   }
   function check(){
@@ -3225,10 +3228,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="hb-vip-cta-style">
-#hb-vip-cta{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,214,102,.45);background:linear-gradient(120deg,rgba(255,214,102,.14),rgba(255,214,102,.03))}
-#hb-vip-cta strong{color:#ffe08a;font-size:1.05rem}
-#hb-vip-cta p{margin:0;color:#dfe9df;font-size:13px;line-height:1.7}
-#hb-vip-cta .vip-btn{align-self:stretch}
+#hb-vip-promo{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,214,102,.45);background:linear-gradient(120deg,rgba(255,214,102,.14),rgba(255,214,102,.03))}
+#hb-vip-promo strong{color:#ffe08a;font-size:1.05rem}
+#hb-vip-promo p{margin:0;color:#dfe9df;font-size:13px;line-height:1.7}
+#hb-vip-promo .vip-btn{align-self:stretch}
 </style>
 </body>
 </html>
