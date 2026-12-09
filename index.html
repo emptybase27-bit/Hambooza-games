@@ -592,13 +592,20 @@ nav a.hb-apply-developer:hover{background:#00f2a6;color:#07130f;box-shadow:0 0 1
   radial-gradient(.9px .9px at 46px 96px,#fff,transparent),
   radial-gradient(1.1px 1.1px at 160px 104px,#e8f3ff,transparent);
   background-size:180px 180px;animation:hbSpDriftA 160s linear infinite;will-change:transform}
-.hb-sp-stars.b{opacity:.72;background-image:
+.hb-sp-stars.b{opacity:.85;background-image:
   radial-gradient(2.2px 2.2px at 40px 70px,#fff,transparent),
   radial-gradient(1.6px 1.6px at 150px 40px,#bfd9ff,transparent),
-  radial-gradient(1.3px 1.3px at 92px 152px,#fff,transparent);
+  radial-gradient(1.3px 1.3px at 92px 152px,#fff,transparent),
+  radial-gradient(1.8px 1.8px at 196px 120px,#e6f0ff,transparent),
+  radial-gradient(1.2px 1.2px at 24px 178px,#fff,transparent);
   background-size:240px 240px;animation:hbSpDriftB 95s linear infinite;will-change:transform}
-.hb-sp-earth{left:14px;bottom:16px;width:118px;height:118px;border-radius:50%;
-  box-shadow:0 0 20px rgba(70,140,255,.42),0 0 44px rgba(40,90,220,.24);
+.hb-sp-stars.c{left:0;top:0;width:100%;height:100%;background-repeat:no-repeat;background-image:
+  radial-gradient(2.6px 2.6px at 22% 16%,#fff,transparent 72%),
+  radial-gradient(2.2px 2.2px at 66% 38%,#eaf4ff,transparent 72%),
+  radial-gradient(3px 3px at 84% 72%,#fff,transparent 72%);
+  background-size:100% 100%;animation:hbSpTwinkle 9s ease-in-out infinite}
+.hb-sp-earth{left:12px;bottom:14px;width:108px;height:108px;border-radius:50%;
+  box-shadow:0 0 22px rgba(80,150,255,.5),0 0 48px rgba(40,90,220,.28);
   animation:hbSpFloat 26s ease-in-out infinite;will-change:transform}
 .hb-sp-globe{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#08203f;
   box-shadow:inset 0 0 0 1px rgba(140,200,255,.22),inset -9px -7px 20px rgba(0,0,0,.8)}
@@ -608,17 +615,24 @@ nav a.hb-apply-developer:hover{background:#00f2a6;color:#07130f;box-shadow:0 0 1
   radial-gradient(circle at 30% 24%, rgba(255,255,255,.40) 0%, rgba(255,255,255,.05) 26%, rgba(0,0,0,0) 44%),
   radial-gradient(circle at 76% 68%, rgba(0,0,0,.92) 0%, rgba(0,0,0,.55) 32%, rgba(0,0,0,0) 60%),
   radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,.6) 94%)}
-.hb-sp-saturn{right:20px;top:26px;width:42px;height:42px;border-radius:50%;
+.hb-sp-jupiter{right:-58px;bottom:52px;width:196px;height:196px;border-radius:50%;overflow:hidden;
+  background:repeating-linear-gradient(7deg,#e6cba0 0 9px,#c39c6b 9px 17px,#f0dab4 17px 25px,#a87c50 25px 36px);
+  box-shadow:inset -18px -14px 44px rgba(0,0,0,.8),0 0 34px rgba(220,180,130,.16);
+  animation:hbSpFloat3 44s ease-in-out infinite;will-change:transform}
+.hb-sp-jupiter:after{content:"";position:absolute;inset:0;border-radius:50%;background:
+  radial-gradient(circle at 30% 24%,rgba(255,255,255,.30),rgba(255,255,255,.04) 32%,rgba(0,0,0,0) 50%),
+  radial-gradient(circle at 74% 72%,rgba(0,0,0,.9),rgba(0,0,0,.45) 42%,rgba(0,0,0,0) 70%)}
+.hb-sp-saturn{right:12px;top:76px;width:36px;height:36px;border-radius:50%;
   background:radial-gradient(circle at 32% 30%,#f8e6bd,#cba970 42%,#7d5c2e 76%,#33240f 100%);
-  box-shadow:inset -6px -6px 12px rgba(0,0,0,.72),0 0 16px rgba(240,205,140,.22);
+  box-shadow:inset -5px -5px 11px rgba(0,0,0,.72),0 0 16px rgba(240,205,140,.22);
   animation:hbSpFloat2 34s ease-in-out infinite;will-change:transform}
-.hb-sp-saturn:before{content:"";position:absolute;left:50%;top:50%;width:94px;height:24px;margin:-12px 0 0 -47px;
+.hb-sp-saturn:before{content:"";position:absolute;left:50%;top:50%;width:82px;height:22px;margin:-11px 0 0 -41px;
   border-radius:50%;border:3px solid rgba(233,206,152,.42);border-top-color:rgba(233,206,152,.12);transform:rotate(-15deg)}
-.hb-sp-mars{left:34%;top:30%;width:19px;height:19px;border-radius:50%;
+.hb-sp-mars{left:34%;top:40%;width:19px;height:19px;border-radius:50%;
   background:radial-gradient(circle at 32% 30%,#f4a983,#b8512f 48%,#5a2112 82%,#260d07 100%);
   box-shadow:inset -3px -3px 7px rgba(0,0,0,.72),0 0 10px rgba(220,110,70,.18);
   animation:hbSpFloat 22s ease-in-out infinite;will-change:transform}
-.hb-sp-moon{right:26%;top:62%;width:8px;height:8px;border-radius:50%;
+.hb-sp-moon{right:30%;top:64%;width:8px;height:8px;border-radius:50%;
   background:radial-gradient(circle at 35% 32%,#eef4ff,#a9b6c9 60%,#4b5468 100%);
   box-shadow:0 0 8px rgba(210,225,255,.35);animation:hbSpFloat2 30s ease-in-out infinite}
 @keyframes hbSpSpin{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
@@ -626,14 +640,17 @@ nav a.hb-apply-developer:hover{background:#00f2a6;color:#07130f;box-shadow:0 0 1
 @keyframes hbSpDriftB{from{transform:translate3d(0,0,0)}to{transform:translate3d(-240px,0,0)}}
 @keyframes hbSpFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-7px,0)}}
 @keyframes hbSpFloat2{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-9px,6px,0)}}
+@keyframes hbSpFloat3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-12px,0)}}
+@keyframes hbSpTwinkle{0%,100%{opacity:.4}50%{opacity:1}}
 #hb-ai-panel:not(.hb-open) #hb-ai-space i{animation-play-state:paused}
 .hb-sp-lite .hb-sp-stars.b{display:none}
 .hb-sp-lite .hb-sp-saturn{box-shadow:inset -6px -6px 12px rgba(0,0,0,.72)}
 .hb-sp-lite .hb-sp-earth{box-shadow:none}
 @media(max-width:480px){
-  .hb-sp-earth{width:96px;height:96px;left:10px;bottom:12px;box-shadow:0 0 14px rgba(70,140,255,.34)}
-  .hb-sp-saturn{width:34px;height:34px;right:14px;top:20px}
-  .hb-sp-saturn:before{width:74px;height:20px;margin:-10px 0 0 -37px;border-width:2px}
+  .hb-sp-earth{width:96px;height:96px;left:10px;bottom:12px;box-shadow:0 0 14px rgba(70,140,255,.4)}
+  .hb-sp-jupiter{width:168px;height:168px;right:-52px;bottom:46px}
+  .hb-sp-saturn{width:32px;height:32px;right:10px;top:70px}
+  .hb-sp-saturn:before{width:70px;height:19px;margin:-9px 0 0 -35px;border-width:2px}
 }
 @media(prefers-reduced-motion:reduce){#hb-ai-space i{animation:none!important}}
 </style>
@@ -1205,6 +1222,8 @@ function sendGameRequest() {
     <div id="hb-ai-space" aria-hidden="true">
       <i class="hb-sp-stars a"></i>
       <i class="hb-sp-stars b"></i>
+      <i class="hb-sp-stars c"></i>
+      <i class="hb-sp-jupiter"></i>
       <i class="hb-sp-saturn"></i>
       <i class="hb-sp-mars"></i>
       <i class="hb-sp-moon"></i>
