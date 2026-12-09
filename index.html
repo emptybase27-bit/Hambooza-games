@@ -1005,8 +1005,8 @@ function sendGameRequest() {
   var label=document.getElementById('hb-loading-percent');
   if(!screen||!fill||!label)return;
 
-  var duration=1100;
-  var maxWait=8000;
+  var fillMs=7000;
+  var maxWait=12000;
   var started=Date.now();
   var pageLoaded=document.readyState!=='loading';
   var finished=false;
@@ -1023,9 +1023,11 @@ function sendGameRequest() {
 
   function tick(){
     var elapsed=Date.now()-started;
-    // The bar fills in about a second; the screen clears as soon as the page is usable.
-    paint(Math.min(99, (elapsed/duration)*100));
-    if((elapsed>=duration && ready()) || elapsed>=maxWait){
+    // One smooth run from 0 to 100% across the 7 seconds, then reveal.
+    paint(Math.min(100, (elapsed/fillMs)*100));
+    if(elapsed>=fillMs && ready()){
+      finish();
+    }else if(elapsed>=maxWait){
       finish();
     }
   }
@@ -2547,6 +2549,8 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 <span id="hb-page-end" hidden></span>
 <style id="hb-rate-style">
 .hb-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(168,85,247,.18);direction:rtl}
+.hb-rate .hb-stars{flex:0 0 auto}
+.hb-rate .hb-rate-avg,.hb-rate .hb-rate-count{flex:0 0 auto}
 .hb-stars{display:flex;gap:2px;direction:ltr}
 .hb-star{background:none;border:0;padding:0 2px;font-size:23px;line-height:1;color:#3f3f49;cursor:pointer;transition:transform .15s,color .15s;-webkit-tap-highlight-color:transparent}
 .hb-star.on{color:#a855f7;text-shadow:0 0 6px rgba(168,85,247,.55)}
@@ -2554,7 +2558,7 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 .hb-star:active{transform:scale(1.25)}
 .hb-rate-avg{font-size:15px;color:#e2e2ea;font-weight:800}
 .hb-rate-count{font-size:13px;color:#9a9aa6}
-.hb-fav{display:inline-flex;align-items:center;gap:7px;margin-inline-start:auto;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.5);color:#ececf3;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;transition:transform .18s,background .18s,color .18s,border-color .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.hb-fav{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 100%;margin-inline-start:0;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.5);color:#ececf3;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;transition:transform .18s,background .18s,color .18s,border-color .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
 .hb-fav .hb-fav-ico{font-size:16px;line-height:1;display:inline-block}
 .hb-fav .hb-fav-txt{line-height:1}
 .hb-fav.on{background:rgba(168,85,247,.34);border-color:#b06bff;color:#fff;box-shadow:0 0 14px rgba(168,85,247,.45)}
@@ -2569,6 +2573,25 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
 #hb-rate-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(10,10,14,.96);color:#eee;border:1px solid rgba(168,85,247,.45);border-radius:12px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999;max-width:88vw;text-align:center;direction:rtl}
 #hb-rate-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:520px){.hb-star{font-size:24px;padding:0 2px}.hb-rate-avg{font-size:15px}.hb-rate-count{font-size:13px}.hb-fav{font-size:14px;padding:10px 15px}.hb-fav .hb-fav-ico{font-size:17px}.hb-rate{gap:7px;row-gap:8px}}
+
+/* ---- one arrangement on every device: two-up cards, fluid sizes ---- */
+.games-grid,#games .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(8px,2.2vw,22px)!important}
+.games-grid>.game-card,#games .games-grid>.game-card{min-height:0!important;height:100%!important;border-radius:clamp(12px,2.6vw,19px)!important}
+.games-grid>.game-card>.game-img,#games .games-grid>.game-card>.game-img{height:clamp(92px,26vw,220px)!important;min-height:0!important;flex:0 0 auto!important;aspect-ratio:auto!important}
+.games-grid>.game-card>.game-info,#games .games-grid>.game-card>.game-info{padding:clamp(8px,2.4vw,18px)!important}
+.games-grid>.game-card .game-title,#games .games-grid>.game-card .game-title{font-size:clamp(.78rem,2.6vw,1.05rem)!important;min-height:0!important;line-height:1.45!important;margin:0 0 6px!important}
+.games-grid>.game-card .game-desc,#games .games-grid>.game-card .game-desc{font-size:clamp(.64rem,2.1vw,.86rem)!important;min-height:0!important;line-height:1.6!important;margin:0 0 8px!important}
+.games-grid>.game-card .game-meta,#games .games-grid>.game-card .game-meta{gap:5px!important;min-height:0!important}
+.games-grid>.game-card .game-meta span,#games .games-grid>.game-card .game-meta span{font-size:clamp(.58rem,1.9vw,.78rem)!important;padding:3px 8px!important}
+.games-grid>.game-card>.download-btns,#games .games-grid>.game-card>.download-btns{padding:0 clamp(8px,2.4vw,18px) clamp(8px,2.4vw,18px)!important}
+.games-grid>.game-card .download-btns a,#games .games-grid>.game-card .download-btns a{min-height:clamp(40px,10vw,52px)!important;font-size:clamp(.7rem,2.2vw,.95rem)!important}
+.hb-star{font-size:clamp(16px,4.4vw,23px)!important}
+.hb-fav{padding:clamp(8px,2.4vw,10px) clamp(10px,3vw,15px)!important;font-size:clamp(12px,3.2vw,14px)!important}
+.hb-fav .hb-fav-ico{font-size:clamp(14px,3.8vw,17px)!important}
+.hb-rate-avg{font-size:clamp(12px,3.4vw,15px)!important}
+.hb-rate-count{font-size:clamp(11px,3vw,13px)!important}
+.games-grid>.game-card .hb-extra-toggle,#games .games-grid>.game-card .hb-extra-toggle{padding:clamp(6px,1.8vw,17px) clamp(6px,1.8vw,16px)!important;font-size:clamp(.6rem,1.9vw,.95rem)!important;gap:6px!important;line-height:1.35!important}
+.games-grid>.game-card .hb-extra-toggle span,#games .games-grid>.game-card .hb-extra-toggle span{font-size:clamp(12px,3vw,18px)!important}
 
 </style>
 <script id="hb-rate-wire">
