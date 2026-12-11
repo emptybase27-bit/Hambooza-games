@@ -3044,7 +3044,7 @@ function loadSaved(){
      ]).then(function(res){
        var vu=res[0]&&res[0].data?res[0].data.signedUrl:'';
        var pu=res[1]&&res[1].data?res[1].data.signedUrl:'';
-       if(vu)save(v,pu,.55,pu,vu);else save(v);
+       if(vu)save(v,pu,.62,pu,vu);else save(v);
        mark();
      });
    } else { save(v); mark(); }
@@ -3101,7 +3101,7 @@ function grabAndUpload(file,url,vv){
           var vu=res[0]&&res[0].data?res[0].data.signedUrl:'';
           var pu=res[1]&&res[1].data?res[1].data.signedUrl:'';
           state.bg='video:'+vpath;
-          save(state.bg,pu,.55,pu,vu);mark();prog('');
+          save(state.bg,pu,.62,pu,vu);mark();prog('');
           toast('تم تطبيق الفيديو على خلفية الموقع');
           if(prev){db.storage.from('vip-backgrounds').remove([prev,prev.replace(/\.[a-z0-9]+$/i,'.jpg')]).then(function(){},function(){});}
         });
