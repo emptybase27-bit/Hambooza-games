@@ -1705,13 +1705,14 @@ function sendGameRequest() {
     'upcoming-games':['الالعاب القادمه','العاب جايه','العاب قريبا','قريبا','الالعاب الجديده القادمه']
   };
 
-  function toggle(open){panel.classList.toggle('hb-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)setTimeout(()=>input.focus(),80)}
+  function toggle(open){panel.classList.toggle('hb-open',open);launcher.setAttribute('aria-expanded',String(open));if(open){setTimeout(()=>input.focus(),80);try{if(window.hbAiThread)window.hbAiThread.opened()}catch(e){}}}
   launcher.addEventListener('click',()=>toggle(!panel.classList.contains('hb-open')));
   close.addEventListener('click',()=>toggle(false));
   function add(text,who='bot',actions=[]){
     const bubble=document.createElement('div');bubble.className='hb-ai-msg '+(who==='user'?'hb-ai-user':'hb-ai-bot');bubble.textContent=text;messages.appendChild(bubble);
     if(actions.length){const row=document.createElement('div');row.className='hb-ai-actions';actions.forEach(a=>{const b=document.createElement('button');b.type='button';b.textContent=a.label;b.dataset.hbGo=a.id;row.appendChild(b)});messages.appendChild(row)}
     messages.scrollTop=messages.scrollHeight;
+    try{if(window.hbAiThread)window.hbAiThread.save(who,text)}catch(e){}
   }
   function go(id){
     const el=document.getElementById(id);
@@ -4215,6 +4216,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     b.append(acts);
   }
 
+  window.hbOpenDevApply = function () { whoAmI().then(open).catch(open); };
+
   function wire() {
     var link = document.querySelector('a.hb-apply-developer');
     if (!link) return;
@@ -4228,6 +4231,160 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
+})();
+</script>
+
+
+<style id="hambooza-assistant-thread-style">
+#hb-ai-launcher{position:fixed}
+.hb-ai-badge{position:absolute;top:-3px;inset-inline-start:-3px;min-width:23px;height:23px;border-radius:12px;background:#ff3b3b;color:#fff;font:800 12px/23px Tahoma,Arial,sans-serif;text-align:center;padding:0 6px;box-sizing:border-box;box-shadow:0 0 0 2px #04120c;pointer-events:none}
+.hb-ai-dev-btn{display:inline-flex;align-items:center;gap:7px;margin-top:8px;border:1px solid rgba(156,255,53,.45);background:rgba(156,255,53,.12);color:#b7ff36;border-radius:99px;padding:8px 13px;font:800 12.5px Tahoma,Arial,sans-serif;cursor:pointer}
+.hb-ai-dev-btn svg{width:16px;height:16px}
+.hb-ai-sys{font-size:11px;color:#7fae9b;margin:-4px 0 2px;text-align:center}
+</style>
+<script id="hambooza-assistant-thread">
+(function () {
+  'use strict';
+  var URLB = 'https://zoccgnxgopclxpctcoxz.supabase.co';
+  var KEY = 'sb_publishable_MtrbE2BNAbqtaSZjrAglLw_eqyXIKi8';
+  var panel = document.getElementById('hb-ai-panel');
+  var messages = document.getElementById('hb-ai-messages');
+  var launcher = document.getElementById('hb-ai-launcher');
+  if (!panel || !messages || !launcher) return;
+
+  var sess = { uid: '', token: '' };
+  var rendered = {};
+  var badge = null;
+  var loading = false;
+
+  function headers() {
+    var h = { 'content-type': 'application/json', apikey: KEY };
+    if (sess.token) h.authorization = 'Bearer ' + sess.token;
+    return h;
+  }
+  async function readSession() {
+    try {
+      var ss = window.hbSupabase ? await window.hbSupabase.auth.getSession() : null;
+      var s = ss && ss.data ? ss.data.session : null;
+      sess.uid = s && s.user ? s.user.id : '';
+      sess.token = s ? (s.access_token || '') : '';
+    } catch (e) { sess.uid = ''; sess.token = ''; }
+    return sess.uid;
+  }
+
+  function paintBadge(n) {
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'hb-ai-badge';
+      badge.setAttribute('aria-live', 'polite');
+      launcher.appendChild(badge);
+    }
+    if (n > 0) { badge.textContent = n > 99 ? '99+' : String(n); badge.hidden = false; }
+    else { badge.hidden = true; badge.textContent = ''; }
+  }
+  async function refreshBadge() {
+    if (!sess.uid) { paintBadge(0); return; }
+    try {
+      var r = await fetch(URLB + '/rest/v1/hb_ai_messages?select=id&user_id=eq.' + sess.uid + '&role=eq.assistant&read_at=is.null', { headers: headers() });
+      if (!r.ok) return;
+      var rows = await r.json();
+      paintBadge(Array.isArray(rows) ? rows.length : 0);
+    } catch (e) {}
+  }
+
+  function devButton() {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hb-ai-dev-btn';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.2l-4.8 4.8L9 16.8"/><path d="M15 7.2l4.8 4.8L15 16.8"/></g></svg><span>ابدأ التقديم كمطور</span>';
+    b.onclick = function () { if (window.hbOpenDevApply) window.hbOpenDevApply(); };
+    return b;
+  }
+  function render(msg) {
+    if (rendered[msg.id]) return;
+    rendered[msg.id] = true;
+    var raw = String(msg.body || '');
+    var wantsDev = raw.indexOf('[[DEV_APPLY]]') >= 0;
+    var text = raw.replace('[[DEV_APPLY]]', '').trim();
+    var bubble = document.createElement('div');
+    bubble.className = 'hb-ai-msg ' + (msg.role === 'user' ? 'hb-ai-user' : 'hb-ai-bot');
+    bubble.textContent = text;
+    messages.appendChild(bubble);
+    if (wantsDev) {
+      var row = document.createElement('div');
+      row.className = 'hb-ai-actions';
+      row.appendChild(devButton());
+      messages.appendChild(row);
+    }
+  }
+  async function load() {
+    if (loading || !sess.uid) return;
+    loading = true;
+    try {
+      var r = await fetch(URLB + '/rest/v1/hb_ai_messages?select=id,role,body,source,created_at&user_id=eq.' + sess.uid + '&order=created_at.asc&limit=60', { headers: headers() });
+      if (!r.ok) return;
+      var rows = await r.json();
+      if (Array.isArray(rows) && rows.length) {
+        var fresh = rows.filter(function (m) { return !rendered[m.id]; });
+        if (fresh.length) {
+          var sep = document.createElement('div');
+          sep.className = 'hb-ai-sys';
+          sep.textContent = 'كلامك السابق مع المساعد';
+          messages.appendChild(sep);
+          fresh.forEach(render);
+          messages.scrollTop = messages.scrollHeight;
+        }
+      }
+    } catch (e) {} finally { loading = false; }
+  }
+  async function markRead() {
+    if (!sess.uid) return;
+    try {
+      await fetch(URLB + '/rest/v1/hb_ai_messages?user_id=eq.' + sess.uid + '&role=eq.assistant&read_at=is.null', {
+        method: 'PATCH',
+        headers: headers(),
+        body: JSON.stringify({ read_at: new Date().toISOString() })
+      });
+      paintBadge(0);
+    } catch (e) {}
+  }
+  async function save(role, text) {
+    if (!sess.uid || !text) return;
+    try {
+      var r = await fetch(URLB + '/rest/v1/hb_ai_messages', {
+        method: 'POST',
+        headers: Object.assign(headers(), { Prefer: 'return=representation' }),
+        body: JSON.stringify({ user_id: sess.uid, role: role, body: String(text).slice(0, 2000), source: 'chat', read_at: new Date().toISOString() })
+      });
+      if (!r.ok) return;
+      var rows = await r.json();
+      if (Array.isArray(rows) && rows[0]) rendered[rows[0].id] = true;
+    } catch (e) {}
+  }
+
+  window.hbAiThread = {
+    save: save,
+    opened: function () { load().then(markRead); },
+    refresh: function () { readSession().then(refreshBadge); }
+  };
+
+  function boot() {
+    readSession().then(function () { refreshBadge(); });
+    launcher.addEventListener('click', function () {
+      if (panel.classList.contains('hb-open')) { load().then(markRead); }
+    });
+    setInterval(function () { if (!document.hidden) refreshBadge(); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshBadge(); });
+    try {
+      if (window.hbSupabase && window.hbSupabase.auth && window.hbSupabase.auth.onAuthStateChange) {
+        window.hbSupabase.auth.onAuthStateChange(function () {
+          readSession().then(function () { refreshBadge(); });
+        });
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 
