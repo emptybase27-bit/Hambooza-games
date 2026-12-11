@@ -2962,7 +2962,7 @@ function build(){
   '<div class="hb-vid-progress" id="hb-bg-video-progress"></div>';
  host.appendChild(box);
   var fin=document.getElementById('hb-bg-video-input');
-  if(fin&&!fin._hb){fin._hb=1;fin.addEventListener('change',function(){var f=fin.files&&fin.files[0];if(f)checkVideo(f);try{fin.value='';}catch(e){}});}
+  if(fin&&!fin._hb){fin._hb=1;fin.disabled=!state.vip;fin.addEventListener('change',function(){var f=fin.files&&fin.files[0];if(f)checkVideo(f);try{fin.value='';}catch(e){}});}
 mark();
 }
 function mark(){
@@ -3061,6 +3061,7 @@ function pickVideo(){
 }
 function prog(m){var el=document.getElementById('hb-bg-video-progress');if(el)el.textContent=m||'';}
 function checkVideo(file){
+ if(!guard())return;
  var MAXV=window.hbBgAnim?window.hbBgAnim.MAX:8388608;
  var MAXS=window.hbBgAnim?window.hbBgAnim.SEC:12;
  if(file.size>MAXV){toast('الفيديو حجمه '+Math.round(file.size/1048576*10)/10+' ميجا. الحد ٨ ميجا، اختار مقطع أصغر أو قصّره.');return;}
