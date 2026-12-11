@@ -3453,10 +3453,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function () {
   'use strict';
 
+  var API = 'https://zoccgnxgopclxpctcoxz.supabase.co';
+  var KEY = 'sb_publishable_MtrbE2BNAbqtaSZjrAglLw_eqyXIKi8';
+  var RETRY_DELAYS = [0, 3000, 8000, 20000, 45000];
+
   var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10"/><path d="M7.5 10l4.5 4.5L16.5 10"/><path d="M4.5 19.5h15"/></svg>';
   var ICON_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 11.7a8.3 8.3 0 0 1-12.3 7.3l-4.5 1.5 1.5-4.4A8.3 8.3 0 1 1 20.4 11.7Z"/><path d="M8.7 8.4c.3-.7 1-.8 1.4-.2l.8 1.2c.2.4.2.7 0 1l-.5.6c.5 1.1 1.4 2 2.5 2.5l.6-.5c.3-.2.6-.2 1 0l1.2.8c.6.4.5 1.1-.2 1.4-1.6.7-3.2.1-4.7-1.2-1.4-1.3-2.3-2.9-2.3-4.3 0-.5.1-.9.2-1.3Z"/></svg>';
 
-  var state = { db: null, games: [], rows: [], busy: false };
+  var state = { games: [], rows: [], busy: false, done: false };
+  var retryTimer = null;
 
   function clean(v) { return String(v == null ? '' : v).trim(); }
   function norm(v) { try { return decodeURIComponent(String(v || '')); } catch (e) { return String(v || ''); } }
@@ -3482,8 +3487,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function gameRow(id) {
     if (!id) return null;
-    var hit = state.games.filter(function (g) { return String(g.id) === String(id); })[0];
-    return hit || null;
+    return state.games.filter(function (g) { return String(g.id) === String(id); })[0] || null;
+  }
+
+  function headers(extra) {
+    var h = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+  function api(path, options) {
+    return fetch(API + '/rest/v1/' + path, options).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (r.status === 204) return null;
+      return r.json();
+    });
   }
 
   function shareGame(title) {
@@ -3585,54 +3602,53 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     decorate();
   }
 
-  var retryTimer = null;
-  var RETRY_DELAYS = [2000, 5000, 12000, 25000];
-
-  function withTimeout(promise, ms, label) {
-    return Promise.race([promise, new Promise(function (_, reject) {
-      setTimeout(function () { reject(new Error('timeout: ' + label)); }, ms);
-    })]);
-  }
-
   function load(attempt) {
     attempt = attempt || 0;
-    var db = state.db;
-    if (!db || state.busy) return;
+    if (state.busy) return;
     state.busy = true;
-    withTimeout(Promise.resolve(db.from('site_games').select('id,name,link,image_url')), 8000, 'games')
-      .then(function (g) {
-        if (g && !g.error && g.data) state.games = g.data;
-        return withTimeout(Promise.resolve(db.rpc('hb_top_downloads', { p_limit: 6 })), 8000, 'top');
-      })
-      .then(function (r) {
-        if (r && r.error) throw r.error;
-        state.rows = (r && r.data) ? r.data : [];
-        render();
-      })
-      .catch(function (err) {
-        console.warn('Hambooza top downloads unavailable', err && err.message ? err.message : err);
-        var sec = document.getElementById('hb-top');
-        if (sec && !(state.rows && state.rows.length)) sec.hidden = true;
-        if (attempt < RETRY_DELAYS.length) {
-          clearTimeout(retryTimer);
-          retryTimer = setTimeout(function () { load(attempt + 1); }, RETRY_DELAYS[attempt]);
-        }
-      })
-      .then(function () { state.busy = false; });
+    var gamesReq = api('site_games?select=id,name,link,image_url');
+    var topReq = api('rpc/hb_top_downloads', {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_limit: 6 })
+    });
+    Promise.all([gamesReq, topReq]).then(function (out) {
+      if (Array.isArray(out[0])) state.games = out[0];
+      state.rows = Array.isArray(out[1]) ? out[1] : [];
+      render();
+      state.done = true;
+    }).catch(function (err) {
+      if (window.console && console.warn) console.warn('Hambooza top downloads:', err && err.message ? err.message : err);
+      var sec = document.getElementById('hb-top');
+      if (sec && !(state.rows && state.rows.length)) sec.hidden = true;
+      if (attempt + 1 < RETRY_DELAYS.length) {
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(function () { load(attempt + 1); }, RETRY_DELAYS[attempt + 1]);
+      }
+    }).then(function () { state.busy = false; });
   }
 
   function recordDownload(name, id) {
-    var db = state.db;
-    if (!db) return;
     var row = { game_name: name || 'لعبة', game_id: (id && id !== 'null') ? id : null };
-    db.auth.getSession().then(function (s) {
-      var user = s && s.data && s.data.session ? s.data.session.user : null;
-      row.user_id = user ? user.id : null;
-      db.from('hb_downloads').insert(row).then(function () {});
-    }).catch(function () {
-      db.from('hb_downloads').insert(row).then(function () {});
-    });
-    setTimeout(load, 1500);
+    var send = function (uid) {
+      row.user_id = uid || null;
+      api('hb_downloads', {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+        body: JSON.stringify(row)
+      }).then(function () { setTimeout(function () { load(0); }, 1200); }).catch(function () {});
+    };
+    try {
+      var db = window.hbSupabase;
+      if (db && db.auth) {
+        db.auth.getSession().then(function (s) {
+          var user = s && s.data && s.data.session ? s.data.session.user : null;
+          send(user ? user.id : null);
+        }).catch(function () { send(null); });
+        return;
+      }
+    } catch (e) {}
+    send(null);
   }
 
   function focusHash() {
@@ -3665,24 +3681,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('hambooza:games-updated', function () {
     decorate();
     if (state.rows && state.rows.length) render();
-    else if (state.db) load(0);
     setTimeout(focusHash, 300);
   });
   window.addEventListener('hashchange', focusHash);
 
-  function boot() {
-    var db = window.hbSupabase;
-    if (!db || !db.from) return;
-    state.db = db;
+  function start() {
     decorate();
-    load();
+    load(0);
     setTimeout(focusHash, 900);
-    setInterval(function () { if (!document.hidden) load(); }, 60000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+    setInterval(function () { if (!document.hidden) load(0); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(0); });
   }
 
-  document.addEventListener('hb-supabase-ready', boot);
-  if (window.hbSupabase) boot();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
 })();
 </script>
 
