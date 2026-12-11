@@ -3606,15 +3606,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     attempt = attempt || 0;
     if (state.busy) return;
     state.busy = true;
-    var gamesReq = api('site_games?select=id,name,link,image_url');
-    var topReq = api('rpc/hb_top_downloads', {
+    api('rpc/hb_top_downloads', {
       method: 'POST',
       headers: headers({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ p_limit: 6 })
-    });
-    Promise.all([gamesReq, topReq]).then(function (out) {
-      if (Array.isArray(out[0])) state.games = out[0];
-      state.rows = Array.isArray(out[1]) ? out[1] : [];
+    }).then(function (rows) {
+      state.rows = Array.isArray(rows) ? rows : [];
       render();
       state.done = true;
     }).catch(function (err) {
