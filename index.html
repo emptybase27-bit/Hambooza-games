@@ -950,6 +950,7 @@ function play(vurl,purl){
   var L=build(),p=api.poster,v=api.video;api.want=true;
   L.setAttribute('data-bg','video');L.classList.add('on');
   v.classList.remove('on');
+  try{if(navigator.connection&&navigator.connection.saveData){if(purl){p.onload=function(){p.classList.add('on')};p.src=purl;}return;}}catch(e){}
   if(purl){if(p.getAttribute('src')!==purl){p.onload=function(){p.classList.add('on')};p.src=purl;if(p.complete&&p.naturalWidth)p.classList.add('on');}else{p.classList.add('on');}}
   if(v.getAttribute('src')!==vurl){v.onerror=function(){v.classList.remove('on')};v.onplaying=function(){v.classList.add('on')};v.src=vurl;}
   var pr=v.play&&v.play();
