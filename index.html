@@ -3588,27 +3588,37 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var retryTimer = null;
   var RETRY_DELAYS = [2000, 5000, 12000, 25000];
 
+  function withTimeout(promise, ms, label) {
+    return Promise.race([promise, new Promise(function (_, reject) {
+      setTimeout(function () { reject(new Error('timeout: ' + label)); }, ms);
+    })]);
+  }
+
   function load(attempt) {
     attempt = attempt || 0;
     var db = state.db;
     if (!db || state.busy) return;
     state.busy = true;
-    db.from('site_games').select('id,name,link,image_url').then(function (g) {
-      if (g && !g.error && g.data) state.games = g.data;
-      return db.rpc('hb_top_downloads', { p_limit: 6 });
-    }).then(function (r) {
-      if (r && r.error) throw r.error;
-      state.rows = (r && r.data) ? r.data : [];
-      render();
-    }).catch(function (err) {
-      console.warn('Hambooza top downloads unavailable', err);
-      var sec = document.getElementById('hb-top');
-      if (sec && !(state.rows && state.rows.length)) sec.hidden = true;
-      if (attempt < RETRY_DELAYS.length) {
-        clearTimeout(retryTimer);
-        retryTimer = setTimeout(function () { load(attempt + 1); }, RETRY_DELAYS[attempt]);
-      }
-    }).then(function () { state.busy = false; });
+    withTimeout(Promise.resolve(db.from('site_games').select('id,name,link,image_url')), 8000, 'games')
+      .then(function (g) {
+        if (g && !g.error && g.data) state.games = g.data;
+        return withTimeout(Promise.resolve(db.rpc('hb_top_downloads', { p_limit: 6 })), 8000, 'top');
+      })
+      .then(function (r) {
+        if (r && r.error) throw r.error;
+        state.rows = (r && r.data) ? r.data : [];
+        render();
+      })
+      .catch(function (err) {
+        console.warn('Hambooza top downloads unavailable', err && err.message ? err.message : err);
+        var sec = document.getElementById('hb-top');
+        if (sec && !(state.rows && state.rows.length)) sec.hidden = true;
+        if (attempt < RETRY_DELAYS.length) {
+          clearTimeout(retryTimer);
+          retryTimer = setTimeout(function () { load(attempt + 1); }, RETRY_DELAYS[attempt]);
+        }
+      })
+      .then(function () { state.busy = false; });
   }
 
   function recordDownload(name, id) {
