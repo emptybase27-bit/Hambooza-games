@@ -4283,6 +4283,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     else { badge.hidden = true; badge.textContent = ''; }
   }
   async function refreshBadge() {
+    if (!sess.uid) await readSession();
     if (!sess.uid) { paintBadge(0); return; }
     try {
       var r = await fetch(URLB + '/rest/v1/hb_ai_messages?select=id&user_id=eq.' + sess.uid + '&role=eq.assistant&read_at=is.null', { headers: headers() });
@@ -4369,7 +4370,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
 
   function boot() {
-    readSession().then(function () { refreshBadge(); });
+    refreshBadge();
+    [1200, 3000, 6000].forEach(function (ms) { setTimeout(refreshBadge, ms); });
     launcher.addEventListener('click', function () {
       if (panel.classList.contains('hb-open')) { load().then(markRead); }
     });
