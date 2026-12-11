@@ -5,6 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ألعاب حمبوظة | Hambooza Games</title>
+<script id="hb-vip-rule">window.hbVipActive=function(p){if(!p)return false;if(p.is_verified)return true;if(p.is_vip&&(!p.vip_until||Date.parse(p.vip_until)>Date.now()))return true;return !!(p.vip_until&&Date.parse(p.vip_until)>Date.now());};</script>
 <style>
         :root {
             --bg-color: #0d0f17;
@@ -2308,9 +2309,10 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
   function profileOf(uid){if(!uid)return null;for(var i=0;i<state.profiles.length;i++){if(state.profiles[i].id===uid)return state.profiles[i];}return null;}
   function vipActive(p){
     if(!p)return false;
-    if(p.is_vip)return true;
-    if(p.vip_until){var t=Date.parse(p.vip_until);if(!isNaN(t)&&t>Date.now())return true;}
-    return false;
+    if(window.hbVipActive)return window.hbVipActive(p);
+    if(p.is_verified)return true;
+    if(p.is_vip&&(!p.vip_until||Date.parse(p.vip_until)>Date.now()))return true;
+    return !!(p.vip_until&&Date.parse(p.vip_until)>Date.now());
   }
   function badgeNodes(p){
     var out=[];
@@ -2727,8 +2729,10 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
         showLink(false);
         render();
         showWin(vipUntil);
+        try{document.dispatchEvent(new CustomEvent('hb-vip-changed'));}catch(e){}
       }else if(d.error==='already_claimed'){
         claimed=true;showLink(false);render();
+        try{document.dispatchEvent(new CustomEvent('hb-vip-changed'));}catch(e){}
       }
     }catch(e){}finally{busy=false;}
   }
@@ -2737,9 +2741,9 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
     if(!user){claimed=false;vipUntil=null;lastProgress={total:0,done:0,complete:false,keys:[]};showLink(true);render();return;}
     if(user.id===EXCLUDED_USER){showLink(false);return;}
     try{
-      var r=await db.from('hb_profiles').select('vip_until,vip_offer_claimed_at').eq('id',user.id).maybeSingle();
+      var r=await db.from('hb_profiles').select('is_vip,is_verified,vip_until,vip_offer_claimed_at').eq('id',user.id).maybeSingle();
       var row=r.data||{};
-      claimed=!!row.vip_offer_claimed_at;
+      claimed=!!row.vip_offer_claimed_at||!!(window.hbVipActive&&window.hbVipActive(row));
       vipUntil=row.vip_until||null;
     }catch(e){claimed=false;vipUntil=null;}
     showLink(!claimed);
@@ -2816,7 +2820,7 @@ header{background:rgba(7,14,17,.72)!important;backdrop-filter:saturate(155%) blu
       if(!db)throw new Error('no db');
       var r=await db.from('hb_profiles').select('id,display_name,avatar_url,is_vip,is_verified,vip_until').eq('id',id).maybeSingle();
       var p=r.data||{};
-      var vip=p.is_vip||(p.vip_until&&Date.parse(p.vip_until)>Date.now());
+      var vip=window.hbVipActive?window.hbVipActive(p):!!(p.is_vip||(p.vip_until&&Date.parse(p.vip_until)>Date.now()));
       var name=document.createElement('div');name.className='hb-pv-name';
       var img=document.createElement('img');img.alt='';img.src=p.avatar_url||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#183321"/><circle cx="50" cy="38" r="19" fill="#aaff43"/><path d="M15 95c3-23 17-34 35-34s32 11 35 34" fill="#aaff43"/></svg>');
       var nm=document.createElement('span');nm.textContent=p.display_name||'لاعب';
@@ -3166,7 +3170,7 @@ function init(){
    if(!u){build();return;}
    db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',u.id).maybeSingle().then(function(r){
      var p=r&&r.data?r.data:null;
-     state.vip=!!(p&&(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()))));
+     state.vip=!!(p&&(window.hbVipActive?window.hbVipActive(p):(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date())))));
      loadSaved();
    });
  });
@@ -3175,9 +3179,13 @@ function init(){
    if(!u){state.vip=false;state.bg=null;build();mark();return;}
    db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',u.id).maybeSingle().then(function(r){
      var p=r&&r.data?r.data:null;
-     state.vip=!!(p&&(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()))));
+     state.vip=!!(p&&(window.hbVipActive?window.hbVipActive(p):(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date())))));
      loadSaved();
    });
+ });
+ document.addEventListener('hb-vip-changed',function(){
+   var slot=document.getElementById('hb-vip-lock-slot');if(slot)slot.innerHTML='';
+   if(window.hbSupabase)init();
  });
  document.addEventListener('click',function(ev){
    var t=ev.target.closest?ev.target.closest('.vip-tile[data-bg]'):null;
@@ -3641,6 +3649,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function clear(){
     var box=document.getElementById('hb-vip-promo');
     if(box)box.remove();
+  }
+  function clearLock(){
     var lk=document.querySelector('.vip-lock');
     if(lk)lk.remove();
   }
@@ -3652,15 +3662,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(!se){cta();return;}
       var uid=se.user.id;
       if(uid===OWNER){clear();return;}
-      db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',uid).maybeSingle().then(function(r){
+      db.from('hb_profiles').select('is_vip,vip_until,is_verified,vip_offer_claimed_at').eq('id',uid).maybeSingle().then(function(r){
         var p=r&&r.data?r.data:null;
-        var vip=!!(p&&(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date()))));
-        if(vip)clear();else cta();
+        var vip=!!(p&&(window.hbVipActive?window.hbVipActive(p):(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date())))));
+        if(vip){clear();clearLock();}
+        else if(p&&p.vip_offer_claimed_at){clear();}
+        else{cta();}
       });
     });
   }
   var n=0,iv=setInterval(function(){ if(window.hbSupabase&&document.querySelector('#vip-features .vip-wrap')){clearInterval(iv);check();} if(++n>80)clearInterval(iv); },300);
   document.addEventListener('hb-supabase-ready',check);
+  document.addEventListener('hb-vip-changed',check);
 })();
 </script>
 <style id="hb-vip-cta-style">
@@ -4437,4 +4450,3 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 </body>
 </html>
-
