@@ -3585,7 +3585,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     decorate();
   }
 
-  function load() {
+  var retryTimer = null;
+  var RETRY_DELAYS = [2000, 5000, 12000, 25000];
+
+  function load(attempt) {
+    attempt = attempt || 0;
     var db = state.db;
     if (!db || state.busy) return;
     state.busy = true;
@@ -3599,7 +3603,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }).catch(function (err) {
       console.warn('Hambooza top downloads unavailable', err);
       var sec = document.getElementById('hb-top');
-      if (sec) sec.hidden = true;
+      if (sec && !(state.rows && state.rows.length)) sec.hidden = true;
+      if (attempt < RETRY_DELAYS.length) {
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(function () { load(attempt + 1); }, RETRY_DELAYS[attempt]);
+      }
     }).then(function () { state.busy = false; });
   }
 
@@ -3647,6 +3655,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('hambooza:games-updated', function () {
     decorate();
     if (state.rows && state.rows.length) render();
+    else if (state.db) load(0);
     setTimeout(focusHash, 300);
   });
   window.addEventListener('hashchange', focusHash);
