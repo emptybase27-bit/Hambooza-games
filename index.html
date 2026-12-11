@@ -903,6 +903,7 @@ html[data-hb-bg^="video"]{--hb-bg:var(--hb-bg-img,#05070f);--hb-scrim:rgba(2,6,1
 .hb-vid-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:rgba(168,85,247,.18);border:1px solid rgba(168,85,247,.45);color:#f0e7ff;border-radius:999px;padding:10px 15px;font:inherit;font-size:clamp(.7rem,2.2vw,.83rem);font-weight:800;cursor:pointer;text-decoration:none}
 .hb-vid-btn svg{width:16px;height:16px;flex:0 0 auto}
 .hb-vid-btn[disabled]{opacity:.5;cursor:not-allowed}
+.hb-vid-file{position:absolute;width:1px;height:1px;opacity:0;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden}
 .hb-vid-btn.tt{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.28);color:#f4f4f6}
 .hb-vid-hint{margin:10px 0 0;color:#b9b0cf;font-size:clamp(.64rem,2vw,.75rem);line-height:1.75}
 .hb-vid-progress{margin-top:8px;font-size:clamp(.66rem,2.1vw,.78rem);color:#c7ffd8;min-height:1em}
@@ -2950,11 +2951,13 @@ function build(){
  var box=document.createElement('div');box.className='hb-vid-box';
  box.innerHTML='<div class="hb-vid-title">'+ICO_VIDEO+'<span>خلفية فيديو متحركة</span></div>'+
   '<p class="hb-vid-limits">الحد الأقصى: ١٢ ثانية و٨ ميجا. فيديو أطول أو أكبر مش هينفع يترفع. الأفضل عمودي ٩:١٦ بجودة ٧٢٠p وبدون صوت.</p>'+
-  '<div class="hb-vid-row"><button type="button" class="hb-vid-btn" id="hb-bg-video-pick">'+ICO_VID+'<span>ارفع فيديو من المعرض</span></button>'+
+  '<div class="hb-vid-row"><label class="hb-vid-btn" for="hb-bg-video-input">'+ICO_VID+'<span>ارفع فيديو من المعرض</span></label><input class="hb-vid-file" id="hb-bg-video-input" type="file" accept="video/*" aria-label="ارفع فيديو من المعرض">'+
   '<button type="button" class="hb-vid-btn tt" id="hb-bg-video-tt">'+ICO_TT+'<span>ابحث على تيك توك</span></button></div>'+
   '<p class="hb-vid-hint">مفيش فيديو على تليفونك؟ اضغط «ابحث على تيك توك» وهننسخلك كلمة البحث. افتح تيك توك والصقها في البحث، ونزّل مقطع مدته ١٢ ثانية أو أقل. الموقع مش بيقدر يفلتر نتايج تيك توك، فالاختيار بإيدك.</p>'+
   '<div class="hb-vid-progress" id="hb-bg-video-progress"></div>';
  host.appendChild(box);
+  var fin=document.getElementById('hb-bg-video-input');
+  if(fin&&!fin._hb){fin._hb=1;fin.addEventListener('change',function(){var f=fin.files&&fin.files[0];if(f)checkVideo(f);try{fin.value='';}catch(e){}});}
 mark();
 }
 function mark(){
