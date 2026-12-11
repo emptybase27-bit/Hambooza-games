@@ -3949,6 +3949,288 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+
+<style id="hambooza-dev-flow-style">
+.hb-dev-backdrop{position:fixed;inset:0;background:rgba(2,10,8,.74);z-index:99995;display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:601px){.hb-dev-backdrop{align-items:center;padding:20px}}
+.hb-dev-modal{width:min(520px,100%);max-height:calc(100dvh - 20px);overflow:auto;background:#0c1a16;border:1px solid rgba(0,242,166,.35);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.55);color:#e8fff6;position:relative;-webkit-overflow-scrolling:touch}
+@media(min-width:601px){.hb-dev-modal{border-radius:18px}}
+.hb-dev-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(0,242,166,.18);position:sticky;top:0;background:#0c1a16;z-index:2}
+.hb-dev-head svg{width:22px;height:22px;flex:none;color:#b7ff36}
+.hb-dev-title{font-weight:800;font-size:14.5px;color:#b7ff36}
+.hb-dev-x{margin-inline-start:auto;border:0;background:rgba(255,255,255,.08);color:#e8fff6;width:34px;height:34px;border-radius:10px;font-size:17px;line-height:1;cursor:pointer}
+.hb-dev-body{padding:15px}
+.hb-dev-lead{font-size:14px;line-height:1.9;color:#cfeee2;margin:0 0 12px}
+.hb-dev-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hb-dev-field{display:flex;align-items:center;gap:9px;padding:12px;border-radius:14px;border:1px solid rgba(0,242,166,.3);background:rgba(0,242,166,.06);color:#e8fff6;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:start}
+.hb-dev-field:hover,.hb-dev-field:focus-visible{background:rgba(0,242,166,.15);border-color:rgba(0,242,166,.6)}
+.hb-dev-field svg{width:22px;height:22px;flex:none;color:#b7ff36}
+.hb-dev-q{font-size:15px;font-weight:800;line-height:1.85;margin:0 0 12px}
+.hb-dev-opt{display:block;width:100%;text-align:start;padding:12px 14px;margin-bottom:9px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#10231d;color:#e8fff6;font:inherit;font-size:13.5px;line-height:1.7;cursor:pointer}
+.hb-dev-opt:hover,.hb-dev-opt:focus-visible{border-color:rgba(0,242,166,.6);background:#123029}
+.hb-dev-opt.is-picked{border-color:#00f2a6;background:rgba(0,242,166,.16)}
+.hb-dev-prog{font-size:12px;color:#8fd8bf;margin:0 0 10px}
+.hb-dev-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hb-dev-btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#27d98c,#00b9ca);color:#04221d}
+.hb-dev-btn[disabled]{opacity:.5;cursor:default}
+.hb-dev-btn.ghost{background:rgba(255,255,255,.08);color:#e8fff6}
+.hb-dev-in{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(0,242,166,.3);background:#0a1714;color:#e8fff6;font:inherit;font-size:14px;margin:0 0 12px}
+.hb-dev-score{font-size:32px;font-weight:900;color:#b7ff36;line-height:1.2;margin:0 0 2px}
+.hb-dev-box{border-radius:14px;padding:14px;margin:0 0 12px}
+.hb-dev-box.pass{border:1px solid rgba(0,242,166,.45);background:rgba(0,242,166,.08)}
+.hb-dev-box.fail{border:1px solid rgba(255,140,140,.4);background:rgba(255,80,80,.08)}
+.hb-dev-box h4{margin:0 0 6px;font-size:15px;color:#e8fff6}
+.hb-dev-note{font-size:12px;color:#9ecdbd;line-height:1.85;margin:10px 0 0}
+.hb-dev-err{font-size:13px;color:#ffb3b3;margin:10px 0 0}
+</style>
+<script id="hambooza-dev-flow">
+(function () {
+  'use strict';
+  var API = 'https://zoccgnxgopclxpctcoxz.supabase.co/functions/v1/hambooza-dev-apply';
+  var KEY = 'sb_publishable_MtrbE2BNAbqtaSZjrAglLw_eqyXIKi8';
+  var WA = '201282034669';
+  var ICON = {
+    game_design: '<path d="M7 8.5h10a4 4 0 0 1 3.9 4.9l-.6 2.5a2.5 2.5 0 0 1-4.4 1.1L14.6 15H9.4l-1.3 1.9a2.5 2.5 0 0 1-4.4-1.1l-.6-2.5A4 4 0 0 1 7 8.5z"/><path d="M8.4 11.2v3M6.9 12.7h3"/><circle cx="15.6" cy="11.7" r=".9"/><circle cx="17.5" cy="13.6" r=".9"/>',
+    programming: '<path d="M9 7.2l-4.8 4.8L9 16.8"/><path d="M15 7.2l4.8 4.8L15 16.8"/>',
+    art: '<path d="M14.6 4.6l4.8 4.8-8.1 8.1a3 3 0 0 1-2.1.9H4.6l.5-4.6a3 3 0 0 1 .9-2.1z"/><path d="M12.6 6.6l4.8 4.8"/>',
+    ui: '<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.4"/><path d="M3.6 9.6h16.8M9 9.6v9.8"/>',
+    audio: '<path d="M4 11.4v1.2M8 8v8M12 5v14M16 8v8M20 11v2"/>',
+    video: '<rect x="3.6" y="5.6" width="16.8" height="12.8" rx="2"/><path d="M8 5.6v12.8M16 5.6v12.8M3.6 9.6H8M3.6 14.4H8M16 9.6h4.4M16 14.4h4.4"/>'
+  };
+  var st = { name: '', token: '', fields: null, field: null, label: '', quiz: null, answers: [], idx: 0, busy: false, root: null };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function svg(path, cls) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    if (cls) s.setAttribute('class', cls);
+    s.innerHTML = '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + path + '</g>';
+    return s;
+  }
+  async function whoAmI() {
+    try {
+      var ss = window.hbSupabase ? await window.hbSupabase.auth.getSession() : null;
+      var s = ss && ss.data ? ss.data.session : null;
+      if (!s || !s.user) return;
+      var m = s.user.user_metadata || {};
+      st.name = String(m.display_name || m.full_name || m.name || (s.user.email || '').split('@')[0] || '').trim().slice(0, 60);
+      st.token = s.access_token || '';
+    } catch (e) {}
+  }
+  async function call(payload) {
+    var h = { 'content-type': 'application/json', apikey: KEY };
+    if (st.token) h.authorization = 'Bearer ' + st.token;
+    var r = await fetch(API, { method: 'POST', headers: h, body: JSON.stringify(payload) });
+    var d = null;
+    try { d = await r.json(); } catch (e) { d = null; }
+    if (!r.ok || !d) throw new Error((d && d.error) || 'net');
+    return d;
+  }
+
+  function open() {
+    if (st.root) return;
+    var back = el('div', 'hb-dev-backdrop');
+    back.setAttribute('role', 'dialog');
+    back.setAttribute('aria-modal', 'true');
+    var modal = el('div', 'hb-dev-modal');
+    var head = el('div', 'hb-dev-head');
+    head.append(svg(ICON.programming), el('div', 'hb-dev-title', 'تقديم مطور'));
+    var x = el('button', 'hb-dev-x', '×');
+    x.type = 'button'; x.setAttribute('aria-label', 'إغلاق');
+    x.onclick = close;
+    head.append(x);
+    var body = el('div', 'hb-dev-body');
+    modal.append(head, body);
+    back.append(modal);
+    back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    document.body.append(back);
+    st.root = back; st.body = body;
+    document.documentElement.style.overflow = 'hidden';
+    renderIntro();
+  }
+  function close() {
+    if (!st.root) return;
+    st.root.remove();
+    st.root = null;
+    document.documentElement.style.overflow = '';
+  }
+  function clear() { while (st.body.firstChild) st.body.removeChild(st.body.firstChild); }
+
+  function renderIntro() {
+    clear();
+    var b = st.body;
+    var greeting = st.name ? ('أهلاً يا ' + st.name + '، حلو إنك عايز تنضم للفريق.') : 'أهلاً بيك، حلو إنك عايز تنضم للفريق.';
+    b.append(el('p', 'hb-dev-lead', greeting));
+    b.append(el('p', 'hb-dev-lead', 'التقديم بسيط: تختار المجال اللي بتعرف تعمله، وتجاوب ٦ أسئلة قصيرة. الاختبار بيتصحح في نفس اللحظة.'));
+    if (!st.name) {
+      var inp = el('input', 'hb-dev-in');
+      inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'اكتب اسمك'; inp.setAttribute('aria-label', 'اسمك');
+      b.append(inp);
+      st.nameInput = inp;
+    }
+    var acts = el('div', 'hb-dev-actions');
+    var go = el('button', 'hb-dev-btn', 'يلا نبدأ');
+    go.type = 'button';
+    go.onclick = async function () {
+      if (st.nameInput) {
+        var v = st.nameInput.value.replace(/\s+/g, ' ').trim();
+        if (v.length < 2) { st.nameInput.focus(); st.nameInput.style.borderColor = '#ff9a9a'; return; }
+        st.name = v.slice(0, 60);
+      }
+      go.disabled = true;
+      try { await loadFields(); } catch (e) { go.disabled = false; showErr('مش قادرين نوصل للسيرفر دلوقتي، جرب تاني.'); }
+    };
+    acts.append(go);
+    b.append(acts);
+  }
+  function showErr(msg) {
+    var e = st.body.querySelector('.hb-dev-err');
+    if (!e) { e = el('p', 'hb-dev-err'); st.body.append(e); }
+    e.textContent = msg;
+  }
+
+  async function loadFields() {
+    if (!st.fields) {
+      var d = await call({ action: 'fields' });
+      st.fields = d.fields || [];
+    }
+    renderFields();
+  }
+  function renderFields() {
+    clear();
+    var b = st.body;
+    b.append(el('p', 'hb-dev-lead', 'بتعرف تعمل إيه؟ اختار المجال اللي هتتمتحن فيه.'));
+    var grid = el('div', 'hb-dev-fields');
+    st.fields.forEach(function (f) {
+      var btn = el('button', 'hb-dev-field');
+      btn.type = 'button';
+      btn.append(svg(ICON[f.key] || ICON.programming), el('span', null, f.label));
+      btn.onclick = function () { pickField(f); };
+      grid.append(btn);
+    });
+    b.append(grid);
+    var acts = el('div', 'hb-dev-actions');
+    var back = el('button', 'hb-dev-btn ghost', 'رجوع');
+    back.type = 'button'; back.onclick = renderIntro;
+    acts.append(back);
+    b.append(acts);
+  }
+
+  async function pickField(f) {
+    if (st.busy) return;
+    st.busy = true;
+    try {
+      var d = await call({ action: 'questions', field: f.key });
+      st.field = f.key; st.label = d.label || f.label; st.quiz = d.questions || []; st.answers = []; st.idx = 0;
+      renderQuestion();
+    } catch (e) {
+      renderFields(); showErr('مش قادرين نجيب الأسئلة دلوقتي، جرب تاني.');
+    } finally { st.busy = false; }
+  }
+
+  function renderQuestion() {
+    clear();
+    var b = st.body;
+    var q = st.quiz[st.idx];
+    b.append(el('p', 'hb-dev-prog', 'سؤال ' + (st.idx + 1) + ' من ' + st.quiz.length + ' · ' + st.label));
+    b.append(el('p', 'hb-dev-q', q.q));
+    q.options.forEach(function (opt, i) {
+      var o = el('button', 'hb-dev-opt', opt);
+      o.type = 'button';
+      if (st.answers[st.idx] === i) o.classList.add('is-picked');
+      o.onclick = function () {
+        st.answers[st.idx] = i;
+        if (st.idx < st.quiz.length - 1) { st.idx++; renderQuestion(); }
+        else { submit(); }
+      };
+      b.append(o);
+    });
+    if (st.idx > 0) {
+      var acts = el('div', 'hb-dev-actions');
+      var back = el('button', 'hb-dev-btn ghost', 'السؤال اللي فات');
+      back.type = 'button';
+      back.onclick = function () { st.idx--; renderQuestion(); };
+      acts.append(back);
+      b.append(acts);
+    }
+  }
+
+  async function submit() {
+    clear();
+    st.body.append(el('p', 'hb-dev-lead', 'بنصحح إجاباتك...'));
+    try {
+      var d = await call({ action: 'submit', field: st.field, answers: st.answers, name: st.name });
+      renderResult(d);
+    } catch (e) {
+      var msg = String(e.message || '');
+      if (msg === 'rate_limited') {
+        clear();
+        st.body.append(el('p', 'hb-dev-lead', 'جربت كذا مرة في وقت قصير. استنى شوية وحاول تاني.'));
+        var acts = el('div', 'hb-dev-actions');
+        var ok = el('button', 'hb-dev-btn', 'تمام');
+        ok.type = 'button'; ok.onclick = close;
+        acts.append(ok); st.body.append(acts);
+        return;
+      }
+      clear();
+      st.body.append(el('p', 'hb-dev-lead', 'حصلت مشكلة وإحنا بنسجل النتيجة. جرب تبعت تاني.'));
+      var a2 = el('div', 'hb-dev-actions');
+      var retry = el('button', 'hb-dev-btn', 'جرب تاني');
+      retry.type = 'button'; retry.onclick = submit;
+      a2.append(retry); st.body.append(a2);
+    }
+  }
+
+  function renderResult(d) {
+    clear();
+    var b = st.body;
+    var box = el('div', 'hb-dev-box ' + (d.passed ? 'pass' : 'fail'));
+    box.append(el('p', 'hb-dev-score', d.score + ' / ' + d.total));
+    if (d.passed) {
+      box.append(el('h4', null, 'مبروك يا ' + st.name + '، نجحت في اختبار ' + st.label + '.'));
+      box.append(el('p', 'hb-dev-lead', 'اتسجلت عندنا كمطور متقدم في مجال ' + st.label + '. الخطوة الجاية إنك تكلم صاحب الموقع على واتساب وتقوله إنك عديت الاختبار، وهو هيكلمك عن الشغل.'));
+      var wa = el('a', 'hb-wa-btn');
+      wa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('أهلاً، أنا ' + st.name + '، عديت اختبار ' + st.label + ' على موقع ألعاب حمبوظة وحابب أطور معاكم.');
+      wa.target = '_blank'; wa.rel = 'noopener noreferrer';
+      wa.setAttribute('aria-label', 'كلمني على واتساب');
+      wa.innerHTML = '<svg class="hb-wa-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.4c-4.8 0-8.6 3.5-8.6 7.9 0 1.7.6 3.2 1.6 4.4l-1.1 4.5 4.9-1.3c1 .5 2.1.8 3.2.8 4.8 0 8.6-3.5 8.6-7.9S16.8 3.4 12 3.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 8.3c-.4.1-.7.3-.9.6-.3.4-.4.9-.3 1.4.3 1.8 1.4 3.4 2.9 4.4.9.6 1.8.9 2.8.9.5 0 1-.2 1.3-.5.3-.3.5-.7.5-1.1 0-.2-.1-.4-.3-.5l-1.4-.7c-.2-.1-.4 0-.5.1l-.4.5c-.1.2-.3.2-.4.1-.7-.3-1.3-.7-1.7-1.2-.4-.4-.7-.8-.9-1.3-.1-.2 0-.3.1-.4l.4-.4c.2-.2.2-.4.1-.6l-.6-1.3c-.1-.2-.3-.3-.5-.3z" fill="currentColor"/></svg><span>كلمني على واتساب</span>';
+      box.append(wa);
+    } else {
+      box.append(el('h4', null, 'المحاولة دي ما عدّتش.'));
+      box.append(el('p', 'hb-dev-lead', 'إجاباتك الصح ' + d.score + ' من ' + d.total + '. مش مشكلة، ده اختبار صعب شوية، وتقدر تحاول تاني بعد شوية من نفس الزرار في القايمة.'));
+    }
+    b.append(box);
+    b.append(el('p', 'hb-dev-note', 'قاعدة التصحيح: كل الإجابات صح = نجاح. غلطتين على الأكتر = نجاح. ٣ غلط أو أكتر = ما عدّتش.'));
+    var acts = el('div', 'hb-dev-actions');
+    var done = el('button', 'hb-dev-btn', d.passed ? 'تمام' : 'أقفل');
+    done.type = 'button'; done.onclick = close;
+    acts.append(done);
+    b.append(acts);
+  }
+
+  function wire() {
+    var link = document.querySelector('a.hb-apply-developer');
+    if (!link) return;
+    link.setAttribute('role', 'button');
+    link.setAttribute('href', '#developer-apply');
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (st.root) return;
+      whoAmI().then(open).catch(open);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+</script>
+
 </body>
 </html>
 
