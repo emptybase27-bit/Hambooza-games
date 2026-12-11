@@ -4090,7 +4090,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if (info && typeof info.score === 'number') {
       box.append(el('p', 'hb-dev-note', 'نتيجة المحاولة الأخيرة: ' + info.score + ' من ' + (info.total || 6) + (info.field_label ? ' · ' + info.field_label : '') + '.'));
     }
-    box.append(el('p', 'hb-dev-lead', 'ولو حابب تتكلم معانا، أو عندك سؤال، أو حابب تبلغ عن حاجة، كلمنا على واتساب وإحنا بنرد عليك.'));
+    box.append(el('p', 'hb-dev-lead', 'ولو حابب تتكلم معانا، أو عندك سؤال، أو حابب تصلّح إجابة شايف إنها اتحسبت غلط، أو تبلغ عن حاجة، كلمنا على واتساب وإحنا بنرد عليك.'));
     var wa = el('a', 'hb-wa-btn');
     wa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('أهلاً حمبوظة، ' + (st.name ? ('أنا ' + st.name + '، ') : '') + 'كنت عملت اختبار المطور على الموقع وحابب أتكلم معاكم.');
     wa.target = '_blank'; wa.rel = 'noopener noreferrer';
