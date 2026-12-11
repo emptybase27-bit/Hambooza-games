@@ -3167,19 +3167,21 @@ function init(){
  db.auth.getSession().then(function(s){
    var u=s&&s.data&&s.data.session?s.data.session.user:null;
    state.user=u;
-   if(!u){build();return;}
+   if(!u){state.vip=false;state.bg=null;save(null);build();return;}
    db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',u.id).maybeSingle().then(function(r){
      var p=r&&r.data?r.data:null;
      state.vip=!!(p&&(window.hbVipActive?window.hbVipActive(p):(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date())))));
+     if(!state.vip){state.bg=null;save(null);}
      loadSaved();
    });
  });
  db.auth.onAuthStateChange(function(_e,s){
    var u=s?s.user:null;state.user=u;
-   if(!u){state.vip=false;state.bg=null;build();mark();return;}
+   if(!u){state.vip=false;state.bg=null;save(null);build();mark();return;}
    db.from('hb_profiles').select('is_vip,vip_until,is_verified').eq('id',u.id).maybeSingle().then(function(r){
      var p=r&&r.data?r.data:null;
      state.vip=!!(p&&(window.hbVipActive?window.hbVipActive(p):(p.is_verified||(p.is_vip&&(!p.vip_until||new Date(p.vip_until)>new Date())))));
+     if(!state.vip){state.bg=null;save(null);}
      loadSaved();
    });
  });
