@@ -2979,6 +2979,8 @@ var vObs=null;
 function watchPreviews(){
  if(vObs){vObs.disconnect();vObs=null;}
  if(!('IntersectionObserver' in window)||!state.vip)return;
+ var lite=false;try{lite=!!((navigator.connection&&navigator.connection.saveData)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));}catch(e){}
+ if(lite)return;
  vObs=new IntersectionObserver(function(list){
   list.forEach(function(en){
    var v=en.target;
