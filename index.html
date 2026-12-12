@@ -957,6 +957,8 @@ function play(vurl,purl){
   var pr=v.play&&v.play();
   if(pr&&pr.catch)pr.catch(function(){v.classList.remove('on');if(purl)p.classList.add('on');});
 }
+var VP={'vpreset:star':{v:'assets/bg/star.mp4',p:'assets/bg/star.jpg'},'vpreset:aurora':{v:'assets/bg/aurora.mp4',p:'assets/bg/aurora.jpg'},'vpreset:waves':{v:'assets/bg/waves.mp4',p:'assets/bg/waves.jpg'},'vpreset:particles':{v:'assets/bg/particles.mp4',p:'assets/bg/particles.jpg'},'vpreset:grid':{v:'assets/bg/grid.mp4',p:'assets/bg/grid.jpg'},'vpreset:tunnel':{v:'assets/bg/tunnel.mp4',p:'assets/bg/tunnel.jpg'}};
+window.hbVidPresets=VP;
 api.build=build;api.clear=clear;api.preset=preset;api.play=play;
 window.hbBgAnim=api;
 try{
@@ -968,6 +970,7 @@ try{
       var boot=function(){
         if(o.t.indexOf('preset:')===0)preset(o.t);
         else if(o.t.indexOf('video:')===0&&o.v)play(o.v,o.i);
+        else if(o.t.indexOf('vpreset:')===0&&VP[o.t])play(VP[o.t].v,VP[o.t].p);
       };
       if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
     }
@@ -2864,6 +2867,7 @@ html[data-hb-bg="preset:night"]{--hb-bg:radial-gradient(circle at 50% 0%,#0d1b2a
 html[data-hb-bg^="color"]{--hb-bg:var(--hb-bg-img,#07120c);--hb-scrim:rgba(0,0,0,.12)}
 html[data-hb-bg^="grad"]{--hb-bg:var(--hb-bg-img,linear-gradient(160deg,#00d4ff,#001a4d));--hb-scrim:rgba(0,0,0,.28)}
 html[data-hb-bg^="image"]{--hb-bg:var(--hb-bg-img,none);--hb-scrim:rgba(2,6,10,.62)}
+html[data-hb-bg^="vpreset"]{--hb-bg:var(--hb-bg-img,#05070f);--hb-scrim:rgba(2,6,10,.55)}
 
 #vip-features{margin:18px auto 6px;padding:0 clamp(7px,1.9vw,17px);max-width:1200px}
 .vip-wrap{background:linear-gradient(160deg,rgba(24,16,44,.92),rgba(8,10,18,.94));border:1px solid rgba(168,85,247,.35);border-radius:clamp(14px,3vw,22px);padding:clamp(12px,3vw,22px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -2882,6 +2886,12 @@ html[data-hb-bg^="image"]{--hb-bg:var(--hb-bg-img,none);--hb-scrim:rgba(2,6,10,.
 .vip-sw svg{width:26px;height:26px;display:block}
 .vip-tile span{font-size:clamp(.62rem,2vw,.78rem);font-weight:700;line-height:1.3}
 .vip-soon{position:absolute;top:6px;inset-inline-end:6px;background:rgba(168,85,247,.9);color:#fff;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800}
+.vip-tile .hb-vsw{position:relative;overflow:hidden;padding:0;background:#05070f}
+.vip-tile .hb-vsw img,.vip-tile .hb-vsw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vip-tile .hb-vsw video{opacity:0;transition:opacity .45s ease}
+.vip-tile .hb-vsw video.on{opacity:1}
+.hb-live{position:absolute;top:5px;inset-inline-start:5px;background:rgba(2,8,6,.72);border:1px solid rgba(0,255,150,.55);color:#7dffb2;border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:800;font-style:normal;line-height:1.5}
+.vip-vnote{margin:6px 2px 0;color:#a9a2bd;font-size:clamp(.62rem,2vw,.74rem);line-height:1.7}
 .vip-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .vip-btn{background:rgba(168,85,247,.18);border:1px solid rgba(168,85,247,.45);color:#f0e7ff;border-radius:999px;padding:10px 16px;font:inherit;font-size:clamp(.72rem,2.3vw,.85rem);font-weight:800;cursor:pointer}
 .vip-btn.ghost{background:transparent;border-color:rgba(255,255,255,.2);color:#cfc8dd}
@@ -2908,7 +2918,17 @@ var GRADS=[
  {id:'grad:forest',name:'غابة',sw:'linear-gradient(160deg,#00ff9d,#0b7a3f,#02150c)',scrim:.3},
  {id:'grad:gold',name:'ذهبي',sw:'linear-gradient(160deg,#ffe27a,#c08a00,#2b1a00)',scrim:.35}
 ];
+var VLIST=[
+ {id:'vpreset:star',name:'نجوم'},
+ {id:'vpreset:aurora',name:'شفق'},
+ {id:'vpreset:waves',name:'موجات نيون'},
+ {id:'vpreset:particles',name:'جزيئات'},
+ {id:'vpreset:grid',name:'شبكة نيون'},
+ {id:'vpreset:tunnel',name:'نفق نيون'}
+];
+var VP=window.hbVidPresets||{};
 var SW={};PRESETS.concat(COLORS,GRADS).forEach(function(o){SW[o.id]=o;});
+VLIST.forEach(function(o){var q=VP[o.id]||{};o.v=q.v||'';o.p=q.p||'';o.pv=o.p?o.p.replace(/\.jpg$/,'-prev.mp4'):'';SW[o.id]={name:o.name,sw:'',scrim:.55};});
 var state={user:null,vip:false,bg:null,ready:false,busy:false};
 var ICO_VIDEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="13" height="13" rx="3.2"/><path d="M15.5 11.2 21 8.1v7.8l-5.5-3.1Z"/><path d="M6.6 9.4v5.2M9.4 9.4v5.2"/></svg>';
 var ICO_VID='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="13" height="13" rx="3.2"/><path d="M15.5 11.2 21 8.1v7.8l-5.5-3.1Z"/><path d="m7.2 9.6 4 2.4-4 2.4Z"/></svg>';
@@ -2925,6 +2945,7 @@ function save(v,imgUrl,scrim,posterUrl,videoUrl){
  d.setAttribute('data-hb-bg',v);
  if(t==='image'){d.style.setProperty('--hb-bg-img','url("'+imgUrl+'")');o.i=imgUrl;}
  else if(t==='video'){var pu=posterUrl||imgUrl||'';if(pu){d.style.setProperty('--hb-bg-img','url("'+pu+'")');o.i=pu;}o.v=videoUrl||'';}
+ else if(t==='vpreset'){var q=VP[v]||{};if(q.p){d.style.setProperty('--hb-bg-img','url("'+q.p+'")');o.i=q.p;}o.v=q.v||'';}
  else if(t==='color'||t==='grad'){d.style.setProperty('--hb-bg-img',SW[v]?SW[v].sw:v);}
  var sc=scrim!=null?scrim:(SW[v]?SW[v].scrim:null);
  if(sc!=null){d.style.setProperty('--hb-scrim','rgba(2,6,10,'+sc+')');o.s=sc;}
@@ -2932,6 +2953,7 @@ function save(v,imgUrl,scrim,posterUrl,videoUrl){
  if(window.hbBgAnim){
    if(t==='preset')window.hbBgAnim.preset(v);
    else if(t==='video')window.hbBgAnim.play(videoUrl||'',posterUrl||imgUrl||'');
+   else if(t==='vpreset'){var q2=VP[v]||{};window.hbBgAnim.play(q2.v||'',q2.p||'');}
    else window.hbBgAnim.clear();
  }
 }
@@ -2943,9 +2965,37 @@ function tile(o,opts){
  if(opts&&opts.soon){var t=document.createElement('i');t.className='vip-soon';t.textContent='قريباً';b.appendChild(t);b.disabled=true;}
  return b;
 }
+function vtile(o){
+ var b=document.createElement('button');b.type='button';b.className='vip-tile';b.dataset.bg=o.id;if(!state.vip)b.disabled=true;
+ var sw=document.createElement('div');sw.className='vip-sw hb-vsw';
+ if(o.p){var im=document.createElement('img');im.src=o.p;im.alt='';im.loading='lazy';im.decoding='async';sw.appendChild(im);}
+ var v=document.createElement('video');v.className='hb-vprev';v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('webkit-playsinline','');v.preload='none';v.setAttribute('aria-hidden','true');if(o.pv)v.dataset.src=o.pv;sw.appendChild(v);
+ b.appendChild(sw);
+ var sp=document.createElement('span');sp.textContent=o.name;b.appendChild(sp);
+ var bd=document.createElement('i');bd.className='hb-live';bd.textContent='متحرك';b.appendChild(bd);
+ return b;
+}
+var vObs=null;
+function watchPreviews(){
+ if(vObs){vObs.disconnect();vObs=null;}
+ if(!('IntersectionObserver' in window)||!state.vip)return;
+ vObs=new IntersectionObserver(function(list){
+  list.forEach(function(en){
+   var v=en.target;
+   if(en.isIntersecting){
+    if(!v.getAttribute('src')&&v.dataset.src){v.onplaying=function(){v.classList.add('on')};v.src=v.dataset.src;}
+    var pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(function(){});
+   }else{try{v.pause();}catch(e){}}
+  });
+ },{rootMargin:'120px 0px'});
+ document.querySelectorAll('#hb-bg-grid .hb-vprev').forEach(function(v){vObs.observe(v)});
+}
 function build(){
  var host=document.getElementById('hb-bg-grid');if(!host)return;
  host.innerHTML='';
+ var gv=document.createElement('div');gv.className='vip-group-title';gv.textContent='خلفيات متحركة جاهزة';host.appendChild(gv);
+ var gridv=document.createElement('div');gridv.className='vip-grid hb-vgrid';VLIST.forEach(function(o){gridv.appendChild(vtile(o))});host.appendChild(gridv);
+ var vn=document.createElement('p');vn.className='vip-vnote';vn.textContent='فيديوهات قصيرة من اختيارنا، بتلف على طول وبتشتغل على الموبايل. اختار واحدة وهتتحفظ على حسابك.';host.appendChild(vn);
  var g1=document.createElement('div');g1.className='vip-group-title';g1.textContent='خلفيات فضائية';host.appendChild(g1);
  var grid1=document.createElement('div');grid1.className='vip-grid';PRESETS.forEach(function(o){grid1.appendChild(tile(o,{disabled:!state.vip}))});host.appendChild(grid1);
  var g2=document.createElement('div');g2.className='vip-group-title';g2.textContent='ألوان';host.appendChild(g2);
@@ -2971,7 +3021,7 @@ function build(){
  host.appendChild(box);
   var fin=document.getElementById('hb-bg-video-input');
   if(fin&&!fin._hb){fin._hb=1;fin.disabled=!state.vip;fin.addEventListener('change',function(){var f=fin.files&&fin.files[0];if(f)checkVideo(f);try{fin.value='';}catch(e){}});}
-mark();
+mark();watchPreviews();
 }
 function mark(){
  document.querySelectorAll('.vip-tile[data-bg]').forEach(function(b){b.classList.toggle('on',b.dataset.bg===state.bg)});
@@ -3202,7 +3252,7 @@ function init(){
 function mount(){
  var sec=document.createElement('section');sec.id='vip-features';
  sec.innerHTML='<div class="vip-wrap"><div class="vip-head"><h2>ميزات VIP</h2><span class="vip-crown">👑</span></div>'+
- '<p class="vip-sub">اختار خلفية للموقع على مزاجك: خلفيات فضائية، ألوان، تدرجات، أو صورتك من المعرض. بتتحفظ على حسابك وتظهرلك على كل أجهزتك.</p>'+
+ '<p class="vip-sub">اختار خلفية للموقع على مزاجك: خلفيات متحركة جاهزة من عندنا، خلفيات فضائية، ألوان، تدرجات، أو صورتك وفيديوك من المعرض. بتتحفظ على حسابك وتظهرلك على كل أجهزتك.</p>'+
  '<div id="hb-vip-lock-slot"></div><div id="hb-bg-grid"></div>'+
  '<div class="vip-actions"><button type="button" class="vip-btn ghost" id="hb-bg-reset">استخدم الخلفية الأصلية</button></div>'+
  '<div id="hb-vip-bg-status"></div></div>';
