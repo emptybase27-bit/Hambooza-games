@@ -2979,15 +2979,20 @@ var vObs=null;
 function watchPreviews(){
  if(vObs){vObs.disconnect();vObs=null;}
  if(!('IntersectionObserver' in window)||!state.vip)return;
- var lite=false;try{lite=!!((navigator.connection&&navigator.connection.saveData)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));}catch(e){}
- if(lite)return;
+ var saveData=false,weak=false;
+ try{saveData=!!(navigator.connection&&navigator.connection.saveData);}catch(e){}
+ try{weak=!!(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);}catch(e){}
+ if(saveData)return;
+ var maxPrev=weak?3:6,active=0;
  vObs=new IntersectionObserver(function(list){
   list.forEach(function(en){
    var v=en.target;
    if(en.isIntersecting){
+    if(v._on||active>=maxPrev)return;
     if(!v.getAttribute('src')&&v.dataset.src){v.onplaying=function(){v.classList.add('on')};v.src=v.dataset.src;}
     var pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(function(){});
-   }else{try{v.pause();}catch(e){}}
+    v._on=1;active++;
+   }else if(v._on){try{v.pause();}catch(e){}v._on=0;active=Math.max(0,active-1);}
   });
  },{rootMargin:'120px 0px'});
  document.querySelectorAll('#hb-bg-grid .hb-vprev').forEach(function(v){vObs.observe(v)});
