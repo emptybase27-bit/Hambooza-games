@@ -2983,16 +2983,17 @@ function watchPreviews(){
  try{saveData=!!(navigator.connection&&navigator.connection.saveData);}catch(e){}
  try{weak=!!(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);}catch(e){}
  if(saveData)return;
- var maxPrev=weak?3:6,active=0;
+ var maxPrev=weak?3:6;
+ var playing=function(){return document.querySelectorAll('.hb-vprev[data-on="1"]').length;};
  vObs=new IntersectionObserver(function(list){
   list.forEach(function(en){
    var v=en.target;
    if(en.isIntersecting){
-    if(v._on||active>=maxPrev)return;
+    if(v.dataset.on==='1'||playing()>=maxPrev)return;
     if(!v.getAttribute('src')&&v.dataset.src){v.onplaying=function(){v.classList.add('on')};v.src=v.dataset.src;}
     var pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(function(){});
-    v._on=1;active++;
-   }else if(v._on){try{v.pause();}catch(e){}v._on=0;active=Math.max(0,active-1);}
+    v.dataset.on='1';
+   }else if(v.dataset.on==='1'){try{v.pause();}catch(e){}v.dataset.on='0';}
   });
  },{rootMargin:'120px 0px'});
  document.querySelectorAll('#hb-bg-grid .hb-vprev').forEach(function(v){vObs.observe(v)});
