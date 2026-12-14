@@ -5510,14 +5510,14 @@ header nav a:hover,header nav button:hover,header nav a.hb-apply-developer:hover
   background:#020a1c!important;min-height:250px;display:grid;place-items:center;
   border-bottom:1px solid rgba(60,120,255,.2)!important;
 }
-.hb-hero-media{position:absolute;inset:0;display:flex;opacity:.8}
+.hb-hero-media{position:absolute;inset:0;display:flex;opacity:.95}
 .hb-hero-media img{flex:1 1 0;min-width:0;height:100%;object-fit:cover;display:block}
 .hb-hero-media img:nth-child(1){object-position:50% 22%}
 .hb-hero-media img:nth-child(2){object-position:50% 50%}
 .hb-hero-media img:nth-child(3){object-position:50% 45%}
 .hb-hero-scrim{position:absolute;inset:0;background:
-  radial-gradient(ellipse at 50% 48%,rgba(2,10,28,.62),rgba(2,10,28,.94) 68%),
-  linear-gradient(180deg,rgba(0,8,32,.55),rgba(0,8,32,.96))}
+  radial-gradient(ellipse at 50% 50%,rgba(2,10,28,.5),rgba(2,10,28,.88) 72%),
+  linear-gradient(180deg,rgba(0,8,32,.42),rgba(0,8,32,.92))}
 .hb-hero-inner{position:relative;z-index:2;padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
 .hb-hero-logo{width:54px;height:54px;border-radius:15px;box-shadow:0 0 0 1px rgba(120,170,255,.35),0 10px 28px rgba(0,0,0,.6)}
 .hero h1{font-size:1.9rem!important;font-weight:1000!important;color:#fff!important;margin:0!important;letter-spacing:-.8px;text-shadow:0 4px 20px rgba(0,0,0,.65)}
@@ -5679,6 +5679,7 @@ footer{background:#01060f!important;border-top:1px solid rgba(70,130,255,.18)!im
   function relocate(){
     var newest = document.getElementById('hb9-newest-sec') || document.getElementById('games');
     moveAfter(document.getElementById('vip-features'), newest);
+    moveAfter(document.getElementById('hb-top'), newest);
     var banners = document.getElementById('hb-banners');
     var games = document.getElementById('games');
     if (banners && games && !banners.dataset.hbMoved &&
