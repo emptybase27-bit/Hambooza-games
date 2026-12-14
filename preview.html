@@ -5647,6 +5647,8 @@ footer{background:#01060f!important;border-top:1px solid rgba(70,130,255,.18)!im
 
   function decorate(){
     document.querySelectorAll('#games .game-card').forEach(function(card){
+      var meta = card.querySelector('.game-meta');
+      if (meta && meta.style.display !== 'none') meta.style.setProperty('display', 'none', 'important');
       var cats = (card.dataset.category || '').split(/\s+/).filter(Boolean);
       var label = '';
       for (var i = 0; i < cats.length; i++) { if (GENRE[cats[i]]) { label = GENRE[cats[i]]; break; } }
