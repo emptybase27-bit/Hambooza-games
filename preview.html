@@ -1040,7 +1040,7 @@ try{
 <div class="hb-hero-inner">
 <img class="hb-hero-logo" src="assets/header-logo.webp" alt="شعار ألعاب حمبوظة" width="56" height="56" decoding="async">
 <h1>Hambooza Games</h1>
-<span class="hb-hero-brush">ألعاب حمبوظة</span>
+<span class="hb-hero-brush">Hambooza Games</span>
 <p>ألعاب مميزة .. تحميل سريع .. ومتعة لا تنتهي!</p>
 </div>
 </section>
@@ -5499,7 +5499,7 @@ header nav a:hover,header nav button:hover,header nav a.hb-apply-developer:hover
 }
 #hb-header-avatar{width:18px;height:18px;border-radius:50%}
 @media(max-width:660px){
-  header nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:3px}
+  header nav{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;scrollbar-width:none;padding-bottom:3px;width:100%!important}
   header nav::-webkit-scrollbar{display:none}
   header nav>*{flex:none}
 }
@@ -5667,14 +5667,25 @@ footer{background:#01060f!important;border-top:1px solid rgba(70,130,255,.18)!im
   }
 
   /* the VIP wall is injected by another script; keep the games right under the hero */
-  function relocateVip(){
-    var vip = document.getElementById('vip-features');
-    var anchor = document.getElementById('hb9-newest-sec') || document.getElementById('games');
-    if (!vip || !anchor) return;
-    if (vip.dataset.hbMoved) return;
-    if (vip.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) {
-      vip.dataset.hbMoved = '1';
-      anchor.parentNode.insertBefore(vip, anchor.nextSibling);
+  function moveAfter(el, anchor){
+    if (!el || !anchor || el.dataset.hbMoved) return;
+    if (el.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      el.dataset.hbMoved = '1';
+      anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    }
+  }
+  /* the announcement strip and the VIP wall are injected by other scripts;
+     the hero and the games belong at the top */
+  function relocate(){
+    var newest = document.getElementById('hb9-newest-sec') || document.getElementById('games');
+    moveAfter(document.getElementById('vip-features'), newest);
+    var banners = document.getElementById('hb-banners');
+    var games = document.getElementById('games');
+    if (banners && games && !banners.dataset.hbMoved &&
+        (banners.compareDocumentPosition(games) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      banners.dataset.hbMoved = '1';
+      var anchor2 = document.getElementById('hb9-newest-sec') || games;
+      anchor2.parentNode.insertBefore(banners, anchor2.nextSibling);
     }
   }
 
@@ -5688,7 +5699,7 @@ footer{background:#01060f!important;border-top:1px solid rgba(70,130,255,.18)!im
     });
   }
 
-  function run(){ decorate(); headerSearch(); relocateVip(); supportTile(); }
+  function run(){ decorate(); headerSearch(); relocate(); supportTile(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
   [400, 1200, 2500, 4500].forEach(function(t){ setTimeout(run, t); });
