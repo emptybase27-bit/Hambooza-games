@@ -5565,6 +5565,11 @@ header nav a:hover,header nav button:hover,header nav a.hb-apply-developer:hover
   display:flex!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
 }
 .download-btns .btn svg{width:13px;height:13px;flex:none}
+.download-btns .btn::before{
+  content:"";width:13px;height:13px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.6v10.2'/><path d='M7.2 9.4 12 14.2 16.8 9.4'/><path d='M5 20h14'/></g></svg>") center/contain no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.6v10.2'/><path d='M7.2 9.4 12 14.2 16.8 9.4'/><path d='M5 20h14'/></g></svg>") center/contain no-repeat;
+}
 .hb-game-extra{margin-top:9px}
 .hb-extra-toggle{background:rgba(8,18,40,.9)!important;border:1px solid rgba(70,130,255,.2)!important;border-radius:9px!important;padding:7px 9px!important;font-size:.72rem!important;color:#cfe0ff!important}
 /* ---------- tiles ---------- */
@@ -5631,7 +5636,6 @@ footer{background:#01060f!important;border-top:1px solid rgba(70,130,255,.18)!im
 (function(){
   'use strict';
   var GENRE = {driving:'سيارات وقيادة',openworld:'عالم مفتوح',sports:'كرة قدم',simulation:'محاكاة',horror:'رعب وغموض',puzzle:'ألغاز',action:'أكشن'};
-  var DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m7.6 10.2 4.4 4.4 4.4-4.4"/><path d="M5 19h14"/></svg>';
 
   function decorate(){
     document.querySelectorAll('#games .game-card').forEach(function(card){
@@ -5643,11 +5647,6 @@ footer{background:#01060f!important;border-top:1px solid rgba(70,130,255,.18)!im
         if (!chip) { chip = document.createElement('span'); chip.className = 'hb-genre'; card.appendChild(chip); }
         if (chip.textContent !== label) chip.textContent = label;
       }
-      card.querySelectorAll('.download-btns .btn').forEach(function(b){
-        if (b.dataset.hbDl) return;
-        b.dataset.hbDl = '1';
-        if (!/تحميل اللعبة الآن/.test(b.textContent)) b.innerHTML = DL + ' تحميل اللعبة الآن';
-      });
     });
   }
 
