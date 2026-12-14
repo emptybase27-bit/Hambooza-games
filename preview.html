@@ -5508,6 +5508,7 @@ header nav a:hover,header nav button:hover,header nav a.hb-apply-developer:hover
 /* ---------- hero ---------- */
 .hero{
   position:relative!important;overflow:hidden;margin:0!important;padding:0!important;
+  width:100%!important;max-width:none!important;border-radius:0!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
   background:#020a1c!important;min-height:250px;display:grid;place-items:center;
   border-bottom:1px solid rgba(60,120,255,.2)!important;
@@ -5538,8 +5539,9 @@ header nav a:hover,header nav button:hover,header nav a.hb-apply-developer:hover
 /* ---------- section titles ---------- */
 .section-title{border-right:4px solid var(--hb-blue)!important;color:#fff!important;font-size:1.12rem!important;text-shadow:none!important;margin-bottom:14px!important}
 /* ---------- games grid ---------- */
-.games-grid{gap:11px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-bottom:22px!important}
-@media(min-width:700px){.games-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}}
+#games .games-grid{gap:11px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-bottom:22px!important}
+@media(min-width:700px){#games .games-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}}
+@media(min-width:1100px){#games .games-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important}}
 .game-card{
   background:linear-gradient(180deg,#0b152e,#070f20)!important;
   border:1px solid rgba(70,130,255,.17)!important;border-radius:16px!important;
